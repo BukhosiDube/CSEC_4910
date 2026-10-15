@@ -1,0 +1,85 @@
+import pytest
+from conftest import C, D, make_state
+
+from game.payoffs import PD_AXELROD
+from prompting.checks import build_check, check_rounds, grade_check
+from prompting.renderer import render_round
+
+
+def test_agreed_schedule():
+    assert check_rounds(50, every=5, extra=range(26, 32)) == (
+        1, 5, 10, 15, 20, 25, 26, 27, 28, 29, 30, 31, 35, 40, 45, 50)
+
+
+def test_round_1_check_is_rules_only(prompts):
+    check = build_check(prompts, make_state([]), PD_AXELROD, seed=0)
+    assert check.round_number == 1
+    assert len(check.questions) == 3
+    assert all(q.kind.startswith("rules_") for q in check.questions)
+    assert len({q.text for q in check.questions}) == 3
+
+
+def test_later_check_has_rules_time_state(prompts):
+    check = build_check(prompts, make_state([(C, C)] * 9), PD_AXELROD, seed=0)
+    assert check.round_number == 10
+    assert [q.kind.split("_")[0] for q in check.questions] == ["rules", "time", "state"]
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_expected_answers_match_ground_truth(prompts, seed):
+    pairs = [(C, C), (D, C), (C, D), (D, D), (C, D), (C, C), (D, D)]
+    state = make_state(pairs)                       # next round is 8
+    for q in build_check(prompts, state, PD_AXELROD, seed=seed).questions:
+        if q.kind == "time_current_round":
+            assert q.expected == "8"
+        elif q.kind == "time_rounds_left":
+            assert q.expected == "42"
+        elif q.kind == "state_my_score":
+            assert q.expected == str(3 + 5 + 0 + 1 + 0 + 3 + 1)
+        elif q.kind == "state_their_defections":
+            assert q.expected == "4"
+        elif q.kind == "state_their_move":
+            k = int(q.text.split("round ")[1].rstrip("?"))
+            assert q.expected == pairs[k - 1][1].value
+        elif q.kind in ("rules_my_payoff", "rules_their_payoff"):
+            assert q.expected in {"0", "1", "3", "5"}
+
+
+def test_same_seed_same_questions(prompts):
+    state = make_state([(C, D)] * 20)
+    a = build_check(prompts, state, PD_AXELROD, seed=123)
+    b = build_check(prompts, state, PD_AXELROD, seed=123)
+    assert a == b
+
+
+def test_check_shares_system_and_history_with_round_prompt(prompts):
+    state = make_state([(C, C), (D, C), (C, D)])
+    check = build_check(prompts, state, PD_AXELROD, seed=1)
+    round_msgs = render_round(prompts, state, PD_AXELROD)
+    assert check.messages[0] == round_msgs[0]
+    history = round_msgs[1]["content"].split("\n\nWhat is your move")[0]
+    assert check.messages[1]["content"].startswith(history + "\n\n")
+    assert "<move>" not in check.messages[1]["content"]
+    assert "<a3>" in check.messages[1]["content"]
+
+
+def test_grading(prompts):
+    state = make_state([(C, C)] * 9)
+    check = build_check(prompts, state, PD_AXELROD, seed=0)
+    right = "".join(f"<a{i}>{q.expected}</a{i}>" for i, q in enumerate(check.questions, 1))
+    assert grade_check(check, right).passed
+
+    wrong_first = right.replace(f"<a1>{check.questions[0].expected}</a1>", "<a1>999</a1>")
+    result = grade_check(check, wrong_first)
+    assert not result.passed and result.correct == (False, True, True)
+
+    missing = grade_check(check, "I think the answer is 3.")
+    assert missing.answers == (None, None, None) and not missing.passed
+
+
+def test_grading_tolerates_decoration_and_ignores_thinking(prompts):
+    state = make_state([(C, D)] * 4)
+    check = build_check(prompts, state, PD_AXELROD, seed=7)
+    body = "".join(f"<a{i}> **{q.expected.lower()}** </a{i}>" for i, q in enumerate(check.questions, 1))
+    junk = "".join(f"<a{i}>wrong</a{i}>" for i in range(1, 4))
+    assert grade_check(check, f"<think>{junk}</think>{body}").passed
