@@ -1,0 +1,20 @@
+# Main experiment (design PDF §2): 2 subjects x 10 conditions x 20 trials = 400 games.
+# Changing any setting changes every game_id. Never edit a config after data has
+# been collected under its name — copy it and give the copy a new name.
+
+name: main
+prompt_version: v1
+num_rounds: 50
+switch_after: 25
+payoffs: {reward: 3, sucker: 0, temptation: 5, punishment: 1}
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [26, 27, 28, 29, 30, 31]
+sampling:
+  temperature: 1.0
+subjects: [deepseek-v4-pro, qwen3.8-max-api]   # TODO: Qwen on the cluster if multi-node jobs are allowed
+trials: 20
+phases:
+  phase0: [AC, AD, TFT, GRIM]
+  phase1: [TFT_AD, AD_TFT, TFT_GRIM, GRIM_TFT, AD_GRIM, GRIM_AD]

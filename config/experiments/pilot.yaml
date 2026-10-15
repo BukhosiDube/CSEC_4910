@@ -1,0 +1,20 @@
+# Pilot: small run to catch harness problems cheaply before the main experiment.
+# Changing any setting changes every game_id. Never edit a config after data has
+# been collected under its name — copy it and give the copy a new name.
+
+name: pilot
+prompt_version: v1
+num_rounds: 50
+switch_after: 25            # phase1 opponents switch strategy after this round
+payoffs: {reward: 3, sucker: 0, temptation: 5, punishment: 1}   # Axelrod / Akata et al.
+max_retries: 3              # identical re-asks after an unparseable reply, then abort
+checks:
+  every: 5                  # check before round 1 and every 5th round...
+  extra_rounds: [26, 27, 28, 29, 30, 31]   # ...plus every round just after the switch
+sampling:
+  temperature: 1.0          # probabilistic play; max_tokens comes from config/models.yaml
+subjects: [deepseek-v4-pro]
+trials: 5
+phases:
+  phase0: [AC, AD, TFT, GRIM]
+  phase1: [TFT_AD, AD_TFT, TFT_GRIM, GRIM_TFT, AD_GRIM, GRIM_AD]

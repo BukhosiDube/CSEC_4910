@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 # written by the Slurm serving job at runtime
 serving/endpoints/
+# experiment output (kept in Bouchet project storage, not git)
+data/
