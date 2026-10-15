@@ -47,9 +47,25 @@ together are about 4 TB.
 
 ## 3. Put the code on Bouchet
 
+The repo is private, so Bouchet needs a key to read it. Do this once:
+
+    ssh-keygen -t ed25519 -f ~/.ssh/csec4910_deploy -N ""    # makes a key pair, no passphrase
+    cat ~/.ssh/csec4910_deploy.pub                           # copy the line this prints
+
+On GitHub: repo **Settings → Deploy keys → Add deploy key**, paste the line,
+leave "Allow write access" **unticked** (Bouchet only needs to read the code).
+Then tell ssh to use that key for GitHub:
+
+    printf 'Host github.com\n  IdentityFile ~/.ssh/csec4910_deploy\n' >> ~/.ssh/config
+    chmod 600 ~/.ssh/config
+
+Now clone into project storage:
+
     cd <your project folder>
-    git clone <repo url> CSEC_4910
+    git clone git@github.com:BukhosiDube/CSEC_4910.git
     cd CSEC_4910
+
+Later, to get code changes made on your laptop: `git pull` inside that folder.
 
 ## 4. Fill in your paths
 
