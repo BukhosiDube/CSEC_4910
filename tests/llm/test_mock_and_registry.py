@@ -40,14 +40,17 @@ def write_models(tmp_path, text):
 
 def test_real_models_file_is_valid():
     configs = load_model_configs(DEFAULT_MODELS_FILE)
-    assert set(configs) == {"deepseek-v4-pro", "qwen3.8-max", "glm-5.3"}
+    assert set(configs) == {"deepseek-v4-pro", "qwen3.8-2.4t-a95b", "glm-5.3"}
 
 
-@pytest.mark.parametrize("subject", ["deepseek-v4-pro", "qwen3.8-max"])
-def test_subjects_have_thinking_off(subject):
-    """Decision: subject models run with thinking mode disabled."""
-    kwargs = load_model_configs(DEFAULT_MODELS_FILE)[subject]["extra_body"]["chat_template_kwargs"]
-    assert kwargs["thinking"] is False and kwargs["enable_thinking"] is False
+def test_subjects_both_think_and_share_sampling():
+    """Decision: both subjects run with thinking ON (Qwen's open weights can't turn it off)
+    and identical temperature / max_tokens, so the comparison is like for like."""
+    cfg = load_model_configs(DEFAULT_MODELS_FILE)
+    deepseek, qwen = cfg["deepseek-v4-pro"], cfg["qwen3.8-2.4t-a95b"]
+    assert deepseek["extra_body"]["chat_template_kwargs"]["thinking"] is True
+    assert qwen["extra_body"]["chat_template_kwargs"]["enable_thinking"] is True
+    assert deepseek["sampling"] == qwen["sampling"]
 
 
 def test_base_url_model(tmp_path):

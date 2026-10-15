@@ -22,12 +22,12 @@ Where things live:
 
 ## 0. Ask YCRC first (one email to research.computing@yale.edu)
 
-1. Are 2-node GPU jobs allowed on `gpu_b200`? (Needed for Qwen3.8 Max.)
+1. Are 2-node GPU jobs allowed on `gpu_b200`? (Needed for Qwen3.8-2.4T-A95B.)
 2. Do compute nodes have internet access, or must downloads go through the transfer node?
 3. Is there a supported vLLM module or container, or should we install vLLM with conda?
 
 Steps 1–8 below (the DeepSeek smoke test) don't depend on the answers;
-Qwen3.8 Max does (question 1).
+Qwen3.8-2.4T-A95B does (question 1).
 
 ## 1. Log in
 
@@ -108,19 +108,19 @@ if weeks pass before the main run, scratch may delete these files; re-run it.
 
 ## 8. Smoke test: one real game
 
-    sbatch --time=04:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
+    sbatch --time=06:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
     squeue --me                            # PD = waiting in queue, R = running
     tail -f serving/logs/ipd-deepseek-v4-pro_<jobid>.out   # Ctrl+C stops watching (not the job)
 
 Expect some queue time (a whole H200 node), then 15–45 min for vLLM to load the
-weights, then about 5–10 min for the game. A healthy run prints `vLLM healthy`,
+weights, then roughly 30–60 min for the game (thinking is on, so replies are long). A healthy run prints `vLLM healthy`,
 one game line, then `server stopped`. Then read the game:
 
     cat data/raw/smoke/phase1/deepseek-v4-pro/TFT_AD/trial_01.transcript.txt
 
 Things to check here, before the pilot:
 - Did the model follow the `<reasoning>`/`<move>` format (few or no re-asks)?
-- Is thinking really off? `grep -c '"thinking_text": null'` on the `.calls.jsonl` should equal the number of calls.
+- Is thinking on and captured separately? `grep -c '"thinking_text": null'` on the `.calls.jsonl` should be 0 (every call has thinking text).
 - Did any reply stop at the token limit? `grep -c '"finish_reason": "length"'` should be 0.
 - How long did each call take? (`latency_s` in `.calls.jsonl`) — this sizes the pilot and main jobs.
 

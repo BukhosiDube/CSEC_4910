@@ -47,7 +47,7 @@ def test_pilot_plan():
     assert all(s.switch_after is None for s in p0)
     assert all(s.switch_after == 25 for s in specs if s.phase == "phase1")
     assert specs[0].check_rounds == (1, 5, 10, 15, 20, 25, 26, 27, 28, 29, 30, 31, 35, 40, 45, 50)
-    assert specs[0].temperature == 1.0 and specs[0].max_tokens == 8192   # max_tokens from models.yaml
+    assert specs[0].temperature == 1.0 and specs[0].max_tokens == 32768  # max_tokens from models.yaml
 
 
 def test_main_plan_matches_design_doc():

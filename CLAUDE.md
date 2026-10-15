@@ -28,8 +28,9 @@ Plus an extension: an evaluator LLM reads many logged games, proposes the strate
 
 ## Models
 
-* Subjects: DeepSeek V4 Pro (1.6T total / 49B active MoE, ~865 GB weights, MIT) and Qwen3.8 Max (2.4T / 95B active, ~2.4 TB at FP8, open weights are text-only).
-* **Open weights only, all on Bouchet** (student decision). No hosted-API fallbacks; Qwen3.8 Max runs unquantized on 2 B200 nodes (see Cluster).
+* Subjects: DeepSeek V4 Pro (`deepseek-ai/DeepSeek-V4-Pro-0813` pending student confirmation vs the original preview; 1.6T / 49B active MoE, FP4 experts + FP8 rest, ~865–960 GB, MIT) and **Qwen3.8-2.4T-A95B** (`Qwen/Qwen3.8-2.4T-A95B-FP8`; 2.4T / 95B active, ~2.5 TB FP8, text-only, license "qwen3.8-max"). "Qwen3.8 Max" is the *API* built on this checkpoint (adds vision + non-thinking mode): in the thesis, name the open checkpoint, not Max. Config key: `qwen3.8-2.4t-a95b`.
+* **Open weights only, all on Bouchet** (student decision). No hosted-API fallbacks; Qwen runs on 2 B200 nodes (see Cluster).
+* Classifier: GLM-5.3 = `zai-org/GLM-5.3` (native FP8, ~756 GB, thinking always on).
 * Classifier and evaluator: GLM-5.3 (~753B / ~40B active; download the FP8 weights, ~750 GB; custom license).
 * **Smoke tests use the real subject models** (student decision: parameter size could change behaviour, so a small stand-in model isn't representative). The earlier 1.5B smoke model was dropped. Smoke runs go under experiment name `smoke` (`config/experiments/smoke.yaml`: 1 game) and are never used for results.
 * (The proposal's model list — GPT-4o, Claude-3-Opus, etc. — is superseded by the above.)
@@ -62,7 +63,7 @@ Plus an extension: an evaluator LLM reads many logged games, proposes the strate
 9. **One OpenAI-compatible backend.** vLLM on the cluster and the hosted APIs (DeepSeek, Alibaba, Z.ai) all speak `/v1/chat/completions`. Switching a model between cluster and API is an edit to `config/models.yaml` only. Capture separate reasoning content if the server returns it, plus token usage and the model ID/snapshot. Per-model `capabilities` flags (e.g. `seed`, `logprobs`) so code asks rather than assumes. Exponential backoff on rate limits / transient errors.
 10. **Versioned prompts** in `config/prompts/v1/`. `prompt_version` goes into every log record.
 11. **Sampling.** Subjects sample stochastically (student: "probabilistic rather than deterministic"); default temperature 1.0 per the design PDF, set in config. Classifier at temperature 0.
-12. **Thinking mode OFF for subjects** (student decision, to keep replies short and avoid hitting `max_tokens` before the move). Set per model via `extra_body.chat_template_kwargs` in `config/models.yaml` (`thinking: false` and `enable_thinking: false`; confirm the exact switch on each model card). The `<reasoning>` block is the trace the classifier reads. `max_tokens` 8192 stays as a safety ceiling. Say this in Methods.
+12. **Thinking mode ON for both subjects** (student decision, reversing an earlier "off": Qwen's open checkpoint "requires thinking mode for all interactions", so DeepSeek thinks too for a like-for-like comparison). Set via `extra_body.chat_template_kwargs` in `config/models.yaml`: DeepSeek `{thinking: true, reasoning_effort: high}` (its lowest thinking level), Qwen `{enable_thinking: true, reasoning_effort: low}` (its lowest). Identical temperature and `max_tokens: 32768` for both (test-enforced). Hidden thinking is logged (`thinking_text`); the `<reasoning>` block is still requested. Say all this in Methods, incl. that effort levels are each model's lowest, not numerically matched.
 
 ## Architecture (MVC-style, dependencies point down only)
 
@@ -112,7 +113,7 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 3. `llm/`: OpenAI-compatible backend + mock backend + registry.
 4. `agents/` + `harness/`: the game loop, retries, abort, side-channel checks. Full games against the mock model.
 5. `storage/` + `experiments/`: logging (finalize schema with student), config files, resumable concurrent CLI.
-6. Cluster: Slurm job script for Bouchet, then a one-game smoke test with real DeepSeek V4 Pro, then the pilot, then Qwen3.8 Max (2 B200 nodes, job file after YCRC confirms multi-node), then GLM-5.3. Runbook for the student: `docs/cluster_runbook.md`.
+6. Cluster: Slurm job script for Bouchet, then a one-game smoke test with real DeepSeek V4 Pro, then the pilot, then Qwen3.8-2.4T-A95B (2 B200 nodes, job file after YCRC confirms multi-node), then GLM-5.3. Runbook for the student: `docs/cluster_runbook.md`.
 
 ## Cluster: Yale Bouchet (YCRC) — confirmed
 
@@ -121,7 +122,7 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 * Login `bouchet.ycrc.yale.edu`; data transfer node `transfer-bouchet.ycrc.yale.edu`; OnDemand `ood-bouchet.ycrc.yale.edu`. VPN needed off campus.
 * Slurm. GPUs are never requested by default: always pass `--gpus=...`. Max walltime 2 days.
   * `gpu_h200`: 9 nodes × 8 H200 (141 GB, ~1.1 TB/node). Limits: 16 GPUs/user, 32/group, 6 running jobs/user. → DeepSeek V4 Pro, GLM-5.3 (1 node, TP=8).
-  * `gpu_b200`: 7 nodes × 8 B200 (193 GB, ~1.54 TB/node), 128 CPUs. Limits: 16 GPUs/user, 32/group. → Qwen3.8 Max: 2 nodes = ~3.09 TB for 2.4 TB FP8 weights (doesn't fit in 16 H200s = 2.26 TB).
+  * `gpu_b200`: 7 nodes × 8 B200 (193 GB, ~1.54 TB/node), 128 CPUs. Limits: 16 GPUs/user, 32/group. → Qwen: 2 nodes = ~3.09 TB for ~2.5 TB FP8 weights (doesn't fit in 16 H200s = 2.26 TB). The vLLM recipe only covers FP8 on 4×8 H200 (TP16 via `--nnodes/--node-rank/--master-addr`, needs vLLM nightly + transformers ≥ 5.4), so 2×B200 is untested: verify in its smoke test.
   * `gpu_devel`: 6 h limit, **2 GPUs/user, 1 job/user**, 256G mem/user. Too small for any of our models; not used.
 * Storage (docs: https://docs.ycrc.yale.edu/data/hpc-storage/):
   * **Model weights → scratch** (10 TiB/group, shared with the whole group — check `getquota`). On Bouchet scratch is reached via the `~/project_pi_<pi_netid>` symlink. Files older than 30 days are deleted (weekly warning emails); artificially extending expiry is forbidden. Plan to re-download weights as needed (`serving/download_model.sh`).
@@ -131,7 +132,9 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 
 ## Open questions (resolve with the student when relevant)
 
-* Confirm from the pilot that thinking is really off (calls' `thinking_text` should be empty) and how often replies hit `max_tokens` (`finish_reason == "length"`).
+* DeepSeek checkpoint: `-0813` (recommended, recipe default) vs original preview — student to confirm.
+* From the smoke test: thinking is actually returned (`thinking_text` non-empty), how often replies hit `max_tokens` (`finish_reason == "length"`), per-call latency.
+* vLLM versions differ (DeepSeek ≥ 0.20, GLM ≥ 0.28, Qwen nightly): possibly separate conda envs per model.
 * Exact Hugging Face repo ids (marked `TODO(confirm)` in `config/models.yaml`).
 * To ask YCRC (research.computing@yale.edu): are 2-node jobs allowed on `gpu_b200`? Do compute nodes have internet (else download on the transfer node)? Is there a vLLM module / is Apptainer recommended, or self-install with conda (current plan)?
 * Does the vLLM version we install support the DeepSeek V4, Qwen3.8 and GLM-5.3 architectures?

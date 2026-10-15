@@ -1,7 +1,7 @@
 # Smoke test: ONE game with the real subject model, to check the cluster pipeline end to end
 # (server starts, endpoint file found, game runs, files written) with the model whose
 # behaviour we actually study. Kept under its own name so it is never mixed into results.
-# Submit:  sbatch --time=04:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
+# Submit:  sbatch --time=06:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
 
 name: smoke
 prompt_version: v1

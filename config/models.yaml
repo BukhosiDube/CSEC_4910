@@ -2,7 +2,7 @@
 # Moving a model between the cluster and a hosted API = editing its entry here, nothing else.
 #
 # Each entry needs:
-#   model:          the model name the server expects
+#   model:          the model name the server expects (= Hugging Face repo id for vLLM)
 #   base_url        a fixed URL (hosted APIs), OR
 #   endpoint_file   a JSON file {"base_url": ...} written by the Slurm job once vLLM is up
 # Optional:
@@ -12,37 +12,42 @@
 #   extra_body:     extra JSON fields sent with every request (e.g. thinking-mode switches)
 #   timeout_s, max_attempts: per-request timeout and transport retry limit
 #
-# TODO(confirm): model names, max_tokens and thinking-mode settings are placeholders
-# until checked against the real servers in step 6.
+# Thinking mode is ON for both subjects (student decision): Qwen's open checkpoint cannot
+# turn thinking off, so DeepSeek thinks too, keeping the comparison fair. Each uses its
+# lowest available reasoning effort to keep replies short; max_tokens 32768 leaves room for
+# the thinking plus the <reasoning>/<move> answer.
+# Unspecified sampling settings (top_p, top_k) come from each model's own generation_config.
 
 models:
   # --- Cluster (vLLM on Bouchet) ---------------------------------------------
   deepseek-v4-pro:
-    model: deepseek-ai/DeepSeek-V4-Pro          # TODO(confirm) HF repo id
+    model: deepseek-ai/DeepSeek-V4-Pro-0813     # TODO(confirm with student): -0813 vs original preview
     endpoint_file: serving/endpoints/deepseek-v4-pro.json
     capabilities: [seed, logprobs]
-    sampling: {temperature: 1.0, max_tokens: 8192}
-    # Thinking mode OFF for subjects (student decision). TODO(confirm) the switch name on the
-    # V4 model card; both common names are sent, unrecognised template variables are ignored.
+    sampling: {temperature: 1.0, max_tokens: 32768}
     extra_body:
-      chat_template_kwargs: {thinking: false, enable_thinking: false}
+      # Per the vLLM recipe: thinking is off unless requested; effort "high" is the lowest thinking level.
+      chat_template_kwargs: {thinking: true, reasoning_effort: high}
+    notes: 1 H200 node. Mixed precision (FP4 experts, FP8 rest), ~865-960 GB.
+
+  qwen3.8-2.4t-a95b:
+    model: Qwen/Qwen3.8-2.4T-A95B-FP8
+    endpoint_file: serving/endpoints/qwen3.8-2.4t-a95b.json
+    capabilities: [seed, logprobs]
+    sampling: {temperature: 1.0, max_tokens: 32768}
+    extra_body:
+      # Model card: thinking cannot be disabled; effort low | medium | xhigh (default).
+      chat_template_kwargs: {enable_thinking: true, reasoning_effort: low}
+    notes: >-
+      Open-weight checkpoint behind the Qwen3.8-Max API (Max adds vision + non-thinking mode).
+      Name it Qwen3.8-2.4T-A95B in the thesis. License "qwen3.8-max". FP8, ~2.5 TB, 2 B200 nodes.
 
   glm-5.3:
-    model: zai-org/GLM-5.3-FP8                  # TODO(confirm) HF repo id
+    model: zai-org/GLM-5.3                      # native FP8 checkpoint (BF16 is GLM-5.3-BF16)
     endpoint_file: serving/endpoints/glm-5.3.json
     capabilities: [seed, logprobs]
-    sampling: {temperature: 0.0, max_tokens: 8192}
-    notes: Classifier / evaluator.
-
-  qwen3.8-max:
-    model: Qwen/Qwen3.8-Max-FP8                 # TODO(confirm) HF repo id
-    endpoint_file: serving/endpoints/qwen3.8-max.json
-    capabilities: [seed, logprobs]
-    sampling: {temperature: 1.0, max_tokens: 8192}
-    # Thinking mode OFF for subjects (student decision). Qwen3-family switch: enable_thinking.
-    extra_body:
-      chat_template_kwargs: {thinking: false, enable_thinking: false}
-    notes: Official FP8 open weights on 2 B200 nodes (gpu_b200), unquantized beyond the release.
+    sampling: {temperature: 0.0, max_tokens: 32768}
+    notes: Classifier / evaluator. Thinking always on. ~756 GB, 1 H200 node.
 
 # Hosted APIs are deliberately absent: the study uses open weights only. The backend
 # still supports `base_url` + `api_key_env` entries if that decision ever changes.

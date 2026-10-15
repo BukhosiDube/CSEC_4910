@@ -13,7 +13,7 @@ checks:
   extra_rounds: [26, 27, 28, 29, 30, 31]
 sampling:
   temperature: 1.0
-subjects: [deepseek-v4-pro, qwen3.8-max]       # both open weights on Bouchet
+subjects: [deepseek-v4-pro, qwen3.8-2.4t-a95b]  # both open weights on Bouchet
 trials: 20
 phases:
   phase0: [AC, AD, TFT, GRIM]

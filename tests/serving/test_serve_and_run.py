@@ -56,7 +56,8 @@ def test_full_job_with_fake_server(tmp_path):
     (summary,) = (tmp_path / "out").rglob("*.summary.json")
     s = json.loads(summary.read_text())
     assert s["status"] == "completed" and s["rounds_played"] == 50
-    assert s["model_ids_seen"] == ["deepseek-ai/DeepSeek-V4-Pro"]
+    from llm.registry import load_model_configs
+    assert s["model_ids_seen"] == [load_model_configs()["deepseek-v4-pro"]["model"]]
     assert s["subject_model"] == "deepseek-v4-pro" and s["experiment"] == "smoke"
     assert s["checks_total"] == 16
 
