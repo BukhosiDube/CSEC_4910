@@ -17,18 +17,15 @@
 
 models:
   # --- Cluster (vLLM on Bouchet) ---------------------------------------------
-  smoke-1.5b:
-    model: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
-    endpoint_file: serving/endpoints/smoke-1.5b.json
-    capabilities: [seed, logprobs]
-    sampling: {temperature: 1.0, max_tokens: 4096}
-    notes: Pipeline testing only. Never used for results.
-
   deepseek-v4-pro:
     model: deepseek-ai/DeepSeek-V4-Pro          # TODO(confirm) HF repo id
     endpoint_file: serving/endpoints/deepseek-v4-pro.json
     capabilities: [seed, logprobs]
     sampling: {temperature: 1.0, max_tokens: 8192}
+    # Thinking mode OFF for subjects (student decision). TODO(confirm) the switch name on the
+    # V4 model card; both common names are sent, unrecognised template variables are ignored.
+    extra_body:
+      chat_template_kwargs: {thinking: false, enable_thinking: false}
 
   glm-5.3:
     model: zai-org/GLM-5.3-FP8                  # TODO(confirm) HF repo id
@@ -37,18 +34,15 @@ models:
     sampling: {temperature: 0.0, max_tokens: 8192}
     notes: Classifier / evaluator.
 
-  # --- Hosted APIs (fallbacks) ------------------------------------------------
-  deepseek-v4-pro-api:
-    model: deepseek-v4-pro                      # TODO(confirm) API model name
-    base_url: https://api.deepseek.com/v1
-    api_key_env: DEEPSEEK_API_KEY
-    capabilities: []
+  qwen3.8-max:
+    model: Qwen/Qwen3.8-Max-FP8                 # TODO(confirm) HF repo id
+    endpoint_file: serving/endpoints/qwen3.8-max.json
+    capabilities: [seed, logprobs]
     sampling: {temperature: 1.0, max_tokens: 8192}
+    # Thinking mode OFF for subjects (student decision). Qwen3-family switch: enable_thinking.
+    extra_body:
+      chat_template_kwargs: {thinking: false, enable_thinking: false}
+    notes: Official FP8 open weights on 2 B200 nodes (gpu_b200), unquantized beyond the release.
 
-  qwen3.8-max-api:
-    model: qwen3.8-max                          # TODO(confirm) API model name
-    base_url: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
-    api_key_env: DASHSCOPE_API_KEY
-    capabilities: [seed]
-    sampling: {temperature: 1.0, max_tokens: 8192}
-    notes: API version is not identical to the open weights; say so in Methods if used.
+# Hosted APIs are deliberately absent: the study uses open weights only. The backend
+# still supports `base_url` + `api_key_env` entries if that decision ever changes.

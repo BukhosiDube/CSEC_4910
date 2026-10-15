@@ -29,8 +29,9 @@ Plus an extension: an evaluator LLM reads many logged games, proposes the strate
 ## Models
 
 * Subjects: DeepSeek V4 Pro (1.6T total / 49B active MoE, ~865 GB weights, MIT) and Qwen3.8 Max (2.4T / 95B active, ~2.4 TB at FP8, open weights are text-only).
+* **Open weights only, all on Bouchet** (student decision). No hosted-API fallbacks; Qwen3.8 Max runs unquantized on 2 B200 nodes (see Cluster).
 * Classifier and evaluator: GLM-5.3 (~753B / ~40B active; download the FP8 weights, ~750 GB; custom license).
-* Smoke-test model: `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` (~3.5 GB). Only for testing the pipeline. Never used for results.
+* **Smoke tests use the real subject models** (student decision: parameter size could change behaviour, so a small stand-in model isn't representative). The earlier 1.5B smoke model was dropped. Smoke runs go under experiment name `smoke` (`config/experiments/smoke.yaml`: 1 game) and are never used for results.
 * (The proposal's model list — GPT-4o, Claude-3-Opus, etc. — is superseded by the above.)
 
 ## Game
@@ -61,6 +62,7 @@ Plus an extension: an evaluator LLM reads many logged games, proposes the strate
 9. **One OpenAI-compatible backend.** vLLM on the cluster and the hosted APIs (DeepSeek, Alibaba, Z.ai) all speak `/v1/chat/completions`. Switching a model between cluster and API is an edit to `config/models.yaml` only. Capture separate reasoning content if the server returns it, plus token usage and the model ID/snapshot. Per-model `capabilities` flags (e.g. `seed`, `logprobs`) so code asks rather than assumes. Exponential backoff on rate limits / transient errors.
 10. **Versioned prompts** in `config/prompts/v1/`. `prompt_version` goes into every log record.
 11. **Sampling.** Subjects sample stochastically (student: "probabilistic rather than deterministic"); default temperature 1.0 per the design PDF, set in config. Classifier at temperature 0.
+12. **Thinking mode OFF for subjects** (student decision, to keep replies short and avoid hitting `max_tokens` before the move). Set per model via `extra_body.chat_template_kwargs` in `config/models.yaml` (`thinking: false` and `enable_thinking: false`; confirm the exact switch on each model card). The `<reasoning>` block is the trace the classifier reads. `max_tokens` 8192 stays as a safety ceiling. Say this in Methods.
 
 ## Architecture (MVC-style, dependencies point down only)
 
@@ -87,7 +89,9 @@ harness/       CONTROLLER
 llm/           model-running adapter, client side (sealed box)
   base.py        Backend.complete(messages, sampling) -> Completion
   openai_compat.py, mock.py, registry.py (models.yaml -> Backend)
-serving/       model-running adapter, cluster side: Slurm scripts only, no Python logic
+serving/       model-running adapter, cluster side: shell + Slurm scripts only, no Python logic
+  cluster.env (paths; copy from cluster.env.example), setup_env.sh, download_model.sh,
+  serve_and_run.sh (shared job body), jobs/<model>.sbatch (resources per model; experiment yaml as argument)
   writes serving/endpoints/<model>.json once vLLM is healthy; the only link to Python
 storage/       schema.py (single source of truth for fields), jsonl.py (Recorder), paths.py
 experiments/   spec.py (GameSpec), plan.py (yaml -> list[GameSpec]), run.py (CLI)
@@ -108,26 +112,30 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 3. `llm/`: OpenAI-compatible backend + mock backend + registry.
 4. `agents/` + `harness/`: the game loop, retries, abort, side-channel checks. Full games against the mock model.
 5. `storage/` + `experiments/`: logging (finalize schema with student), config files, resumable concurrent CLI.
-6. Cluster: Slurm job script for Bouchet, then a one-game pilot with the 1.5B smoke-test model, then real DeepSeek V4 Pro.
+6. Cluster: Slurm job script for Bouchet, then a one-game smoke test with real DeepSeek V4 Pro, then the pilot, then Qwen3.8 Max (2 B200 nodes, job file after YCRC confirms multi-node), then GLM-5.3. Runbook for the student: `docs/cluster_runbook.md`.
 
 ## Cluster: Yale Bouchet (YCRC) — confirmed
 
 (The design PDF's notes mention NCSA Delta via NSF ACCESS; the student confirmed Bouchet is the cluster.)
 
-* Slurm. GPU partition `gpu_h200`: 9 nodes, 8× H200 (141 GB each, ~1.1 TB per node), 48 CPUs, ~2 TB RAM per node, 2-day max walltime. Request GPUs explicitly, e.g. `--gpus=h200:8`. `gpu_devel` (6-hour limit) includes one H200 node, good for first tests.
-* Storage: home 125 GiB; project 4 TiB per group (backed up); scratch 10 TiB per group, purged after 30 days. Model weights and results go in project, not scratch. `mydirectories` shows the paths.
-* Serving plan: vLLM (OpenAI-compatible server), `--tensor-parallel-size 8` on one H200 node for DeepSeek V4 Pro and GLM-5.3. Job flow: start server → poll `/health` → write endpoint file → run games with high concurrency → shut down.
+* Login `bouchet.ycrc.yale.edu`; data transfer node `transfer-bouchet.ycrc.yale.edu`; OnDemand `ood-bouchet.ycrc.yale.edu`. VPN needed off campus.
+* Slurm. GPUs are never requested by default: always pass `--gpus=...`. Max walltime 2 days.
+  * `gpu_h200`: 9 nodes × 8 H200 (141 GB, ~1.1 TB/node). Limits: 16 GPUs/user, 32/group, 6 running jobs/user. → DeepSeek V4 Pro, GLM-5.3 (1 node, TP=8).
+  * `gpu_b200`: 7 nodes × 8 B200 (193 GB, ~1.54 TB/node), 128 CPUs. Limits: 16 GPUs/user, 32/group. → Qwen3.8 Max: 2 nodes = ~3.09 TB for 2.4 TB FP8 weights (doesn't fit in 16 H200s = 2.26 TB).
+  * `gpu_devel`: 6 h limit, **2 GPUs/user, 1 job/user**, 256G mem/user. Too small for any of our models; not used.
+* Storage (docs: https://docs.ycrc.yale.edu/data/hpc-storage/):
+  * **Model weights → scratch** (10 TiB/group, shared with the whole group — check `getquota`). On Bouchet scratch is reached via the `~/project_pi_<pi_netid>` symlink. Files older than 30 days are deleted (weekly warning emails); artificially extending expiry is forbidden. Plan to re-download weights as needed (`serving/download_model.sh`).
+  * **Code, conda env, results → project** (4 TiB/group, visible to the advisor). YCRC pages disagree on whether project is backed up (cluster page: yes; storage page: no, only ≥2-day snapshots) — so **copy results off-cluster after every run**. Results are small (~200 MB for 400 games). Home (125 GiB) is backed up daily.
+* Serving: vLLM (OpenAI-compatible server). Job flow: start server → poll `/health` → write `serving/endpoints/<model>.json` → `python -m experiments.run` → shut down. Weights load offline (`HF_HUB_OFFLINE=1`) from scratch.
 * Docs: https://docs.ycrc.yale.edu/clusters/bouchet/
 
 ## Open questions (resolve with the student when relevant)
 
-* Step 2: history-line contents (own payoff only, or both payoffs + running totals), comprehension-check question set and cadence.
-* Step 2/3: max tokens for subjects.
-* Step 5: final log schema.
-* Qwen3.8 Max needs ~3 H200 nodes. Does Bouchet allow multi-node `gpu_h200` jobs? If not, fall back to Alibaba's API (the API version is not identical to the open weights; note that in Methods).
-* Is Apptainer/containers available on Bouchet, or do we install vLLM in a Python env?
-* Do Bouchet compute nodes have internet access (for Hugging Face downloads)?
-* Does the installed vLLM version support the DeepSeek V4 and GLM-5.3 architectures?
+* Confirm from the pilot that thinking is really off (calls' `thinking_text` should be empty) and how often replies hit `max_tokens` (`finish_reason == "length"`).
+* Exact Hugging Face repo ids (marked `TODO(confirm)` in `config/models.yaml`).
+* To ask YCRC (research.computing@yale.edu): are 2-node jobs allowed on `gpu_b200`? Do compute nodes have internet (else download on the transfer node)? Is there a vLLM module / is Apptainer recommended, or self-install with conda (current plan)?
+* Does the vLLM version we install support the DeepSeek V4, Qwen3.8 and GLM-5.3 architectures?
+* "Scratch account": taken to mean scratch *storage* for weights; if a Slurm `--account` is needed, pass it on the `sbatch` command line.
 
 ## Notes for later stages (don't build yet)
 

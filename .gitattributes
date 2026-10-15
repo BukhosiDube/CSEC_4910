@@ -1,0 +1,5 @@
+# Shell scripts run on Linux (Bouchet): always store and check out with LF line endings,
+# otherwise bash fails with "$'\r': command not found".
+*.sh      text eol=lf
+*.sbatch  text eol=lf
+*.env.example text eol=lf

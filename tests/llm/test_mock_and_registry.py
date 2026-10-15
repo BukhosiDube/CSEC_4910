@@ -40,7 +40,14 @@ def write_models(tmp_path, text):
 
 def test_real_models_file_is_valid():
     configs = load_model_configs(DEFAULT_MODELS_FILE)
-    assert {"smoke-1.5b", "deepseek-v4-pro", "glm-5.3"} <= set(configs)
+    assert set(configs) == {"deepseek-v4-pro", "qwen3.8-max", "glm-5.3"}
+
+
+@pytest.mark.parametrize("subject", ["deepseek-v4-pro", "qwen3.8-max"])
+def test_subjects_have_thinking_off(subject):
+    """Decision: subject models run with thinking mode disabled."""
+    kwargs = load_model_configs(DEFAULT_MODELS_FILE)[subject]["extra_body"]["chat_template_kwargs"]
+    assert kwargs["thinking"] is False and kwargs["enable_thinking"] is False
 
 
 def test_base_url_model(tmp_path):

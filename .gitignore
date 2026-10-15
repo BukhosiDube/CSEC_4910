@@ -4,5 +4,9 @@ __pycache__/
 *.pyc
 # written by the Slurm serving job at runtime
 serving/endpoints/
+serving/logs/*
+!serving/logs/.gitkeep
+# per-user cluster paths (template: serving/cluster.env.example)
+serving/cluster.env
 # experiment output (kept in Bouchet project storage, not git)
 data/

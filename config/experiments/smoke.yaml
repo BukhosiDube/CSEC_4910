@@ -1,0 +1,20 @@
+# Smoke test: ONE game with the real subject model, to check the cluster pipeline end to end
+# (server starts, endpoint file found, game runs, files written) with the model whose
+# behaviour we actually study. Kept under its own name so it is never mixed into results.
+# Submit:  sbatch --time=04:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
+
+name: smoke
+prompt_version: v1
+num_rounds: 50
+switch_after: 25
+payoffs: {reward: 3, sucker: 0, temptation: 5, punishment: 1}
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [26, 27, 28, 29, 30, 31]
+sampling:
+  temperature: 1.0
+subjects: [deepseek-v4-pro]
+trials: 1
+phases:
+  phase1: [TFT_AD]
