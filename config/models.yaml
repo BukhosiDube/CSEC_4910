@@ -1,0 +1,54 @@
+# Where each model lives and what its server supports.
+# Moving a model between the cluster and a hosted API = editing its entry here, nothing else.
+#
+# Each entry needs:
+#   model:          the model name the server expects
+#   base_url        a fixed URL (hosted APIs), OR
+#   endpoint_file   a JSON file {"base_url": ...} written by the Slurm job once vLLM is up
+# Optional:
+#   api_key_env:    NAME of the environment variable holding the API key (never the key itself)
+#   capabilities:   what the server supports, e.g. [seed, logprobs]
+#   sampling:       defaults: temperature, max_tokens, top_p
+#   extra_body:     extra JSON fields sent with every request (e.g. thinking-mode switches)
+#   timeout_s, max_attempts: per-request timeout and transport retry limit
+#
+# TODO(confirm): model names, max_tokens and thinking-mode settings are placeholders
+# until checked against the real servers in step 6.
+
+models:
+  # --- Cluster (vLLM on Bouchet) ---------------------------------------------
+  smoke-1.5b:
+    model: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+    endpoint_file: serving/endpoints/smoke-1.5b.json
+    capabilities: [seed, logprobs]
+    sampling: {temperature: 1.0, max_tokens: 4096}
+    notes: Pipeline testing only. Never used for results.
+
+  deepseek-v4-pro:
+    model: deepseek-ai/DeepSeek-V4-Pro          # TODO(confirm) HF repo id
+    endpoint_file: serving/endpoints/deepseek-v4-pro.json
+    capabilities: [seed, logprobs]
+    sampling: {temperature: 1.0, max_tokens: 8192}
+
+  glm-5.3:
+    model: zai-org/GLM-5.3-FP8                  # TODO(confirm) HF repo id
+    endpoint_file: serving/endpoints/glm-5.3.json
+    capabilities: [seed, logprobs]
+    sampling: {temperature: 0.0, max_tokens: 8192}
+    notes: Classifier / evaluator.
+
+  # --- Hosted APIs (fallbacks) ------------------------------------------------
+  deepseek-v4-pro-api:
+    model: deepseek-v4-pro                      # TODO(confirm) API model name
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    capabilities: []
+    sampling: {temperature: 1.0, max_tokens: 8192}
+
+  qwen3.8-max-api:
+    model: qwen3.8-max                          # TODO(confirm) API model name
+    base_url: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+    api_key_env: DASHSCOPE_API_KEY
+    capabilities: [seed]
+    sampling: {temperature: 1.0, max_tokens: 8192}
+    notes: API version is not identical to the open weights; say so in Methods if used.
