@@ -1,0 +1,69 @@
+"""Events emitted by the runner. Storage (step 5) turns these into log files;
+until then, tests collect them in a list. Events hold plain data only."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Union
+
+
+@dataclass(frozen=True)
+class CallEvent:
+    """Every request sent to a model, including failed parses and check calls."""
+    kind: str                      # "move" or "comprehension"
+    round_number: int
+    attempt: int                   # 1 = first try; 2+ = identical re-asks
+    seed: int | None
+    messages: list[dict[str, str]]
+    raw_text: str
+    thinking: str | None
+    model_id: str | None
+    finish_reason: str | None
+    usage: dict[str, Any] | None
+    request: dict[str, Any]
+    transport_attempts: int        # network-level tries inside the backend
+    latency_s: float
+    parse_ok: bool | None          # None for comprehension calls
+    parse_error: str | None = None
+
+
+@dataclass(frozen=True)
+class CheckEvent:
+    round_number: int              # the round this check came before
+    questions: list[dict[str, str]]  # kind, text, answer_type, expected
+    answers: list[str | None]
+    correct: list[bool]
+    passed: bool
+
+
+@dataclass(frozen=True)
+class RoundEvent:
+    round_number: int
+    game_phase: str                # "no_switch" | "pre_switch" | "post_switch"
+    opponent_strategy: str
+    subject_move: str
+    opponent_move: str
+    subject_payoff: int
+    opponent_payoff: int
+    subject_cumulative_score: int
+    opponent_cumulative_score: int
+    subject_reasoning: str | None  # <reasoning> block
+    subject_thinking: str | None   # hidden thinking from the server
+    attempts: int                  # move requests needed this round (1 = no re-ask)
+
+
+@dataclass(frozen=True)
+class GameEndEvent:
+    status: str                    # "completed" | "aborted"
+    abort_reason: str | None       # "invalid_output" | "backend_error" | None
+    abort_detail: str | None
+    aborted_round: int | None
+    rounds_played: int
+    subject_score: int
+    opponent_score: int
+    checks_passed: int
+    checks_total: int
+    invalid_replies: int           # move attempts that could not be parsed
+
+
+Event = Union[CallEvent, CheckEvent, RoundEvent, GameEndEvent]

@@ -78,11 +78,11 @@ prompting/     VIEW
   checks.py      comprehension-check prompts + graders
 agents/        players
   base.py        Agent.decide(observation) -> Decision (move, reasoning, raw text, metadata)
-  llm_agent.py   renderer + backend + parser + retry policy
+  llm_agent.py   renderer + backend + parser; ONE attempt per decide(), raises InvalidReply
   scripted_agent.py  wraps a Strategy (opponents; also two scripted agents for tests)
 harness/       CONTROLLER
   runner.py      GameRunner.run(spec): the 50-round loop
-  retry.py       identical re-asks, then AbortGame
+  retry.py       identical re-asks (new seed per attempt), then AbortGame; lives here, not in agents/, so deps point down
   events.py      RoundEvent, CallEvent, CheckEvent, GameEndEvent
 llm/           model-running adapter, client side (sealed box)
   base.py        Backend.complete(messages, sampling) -> Completion
