@@ -21,14 +21,14 @@
 models:
   # --- Cluster (vLLM on Bouchet) ---------------------------------------------
   deepseek-v4-pro:
-    model: deepseek-ai/DeepSeek-V4-Pro-0813     # TODO(confirm with student): -0813 vs original preview
+    model: deepseek-ai/DeepSeek-V4-Pro-0813     # official release (supersedes the April preview); fixed for the study
     endpoint_file: serving/endpoints/deepseek-v4-pro.json
     capabilities: [seed, logprobs]
     sampling: {temperature: 1.0, max_tokens: 32768}
     extra_body:
-      # Per the vLLM recipe: thinking is off unless requested; effort "high" is the lowest thinking level.
-      chat_template_kwargs: {thinking: true, reasoning_effort: high}
-    notes: 1 H200 node. Mixed precision (FP4 experts, FP8 rest), ~865-960 GB.
+      # Model card: thinking is off unless requested; effort low | high | max. "low" matches Qwen.
+      chat_template_kwargs: {thinking: true, reasoning_effort: low}
+    notes: 1 H200 node. ~1.7T params; size on disk not stated on the card (~865-960 GB).
 
   qwen3.8-2.4t-a95b:
     model: Qwen/Qwen3.8-2.4T-A95B-FP8

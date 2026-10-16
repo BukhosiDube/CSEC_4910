@@ -51,6 +51,8 @@ def test_subjects_both_think_and_share_sampling():
     assert deepseek["extra_body"]["chat_template_kwargs"]["thinking"] is True
     assert qwen["extra_body"]["chat_template_kwargs"]["enable_thinking"] is True
     assert deepseek["sampling"] == qwen["sampling"]
+    efforts = [m["extra_body"]["chat_template_kwargs"]["reasoning_effort"] for m in (deepseek, qwen)]
+    assert efforts == ["low", "low"]
 
 
 def test_base_url_model(tmp_path):
