@@ -16,9 +16,10 @@ Where things live:
 
 | What                         | Where            | Why |
 |------------------------------|------------------|-----|
-| Code, Python env, results    | project storage  | shared with Quanquan; 4 TiB per group |
+| Code, results                | project storage  | shared with Quanquan; 4 TiB per group; backed up |
+| Python environment (vLLM)    | your home folder | the group's project storage is near its file-count limit |
 | Model weights                | scratch storage  | 10 TiB per group; **deleted after 30 days**, re-download when needed |
-| A copy of the results        | your laptop      | YCRC docs disagree on whether project is backed up |
+| A copy of the results        | your laptop      | cheap insurance |
 
 ## 0. Ask YCRC first (one email to research.computing@yale.edu)
 
