@@ -119,12 +119,14 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 (The design PDF's notes mention NCSA Delta via NSF ACCESS; the student confirmed Bouchet is the cluster.)
 
 * Login `bouchet.ycrc.yale.edu`; data transfer node `transfer-bouchet.ycrc.yale.edu`; OnDemand `ood-bouchet.ycrc.yale.edu`. VPN needed off campus.
+* Access: account via the request form (PI must confirm by email; 1–2 business days). SSH needs a public key uploaded at https://sshkeys.ycrc.yale.edu/ (campus/VPN; ~10 min to sync) plus Duo push. On Bouchet the primary group is the user's NetID; PI groups are secondary. Never compute on login nodes; transfer node is for data transfer only.
+* `devel` (default for `salloc`): 6 h, 4 CPUs and 60 GiB per user — fine for building the env.
 * Slurm. GPUs are never requested by default: always pass `--gpus=...`. Max walltime 2 days.
   * `gpu_h200`: 9 nodes × 8 H200 (141 GB, ~1.1 TB/node). Limits: 16 GPUs/user, 32/group, 6 running jobs/user. → DeepSeek V4 Pro, GLM-5.3 (1 node, TP=8).
   * `gpu_b200`: 7 nodes × 8 B200 (193 GB, ~1.54 TB/node), 128 CPUs. Limits: 16 GPUs/user, 32/group. → Qwen: 2 nodes = ~3.09 TB for ~2.5 TB FP8 weights (doesn't fit in 16 H200s = 2.26 TB). The vLLM recipe only covers FP8 on 4×8 H200 (TP16 via `--nnodes/--node-rank/--master-addr`, needs vLLM nightly + transformers ≥ 5.4), so 2×B200 is untested: verify in its smoke test.
   * `gpu_devel`: 6 h limit, **2 GPUs/user, 1 job/user**, 256G mem/user. Too small for any of our models; not used.
 * Storage (docs: https://docs.ycrc.yale.edu/data/hpc-storage/):
-  * **Model weights → scratch** (10 TiB/group, shared with the whole group — check `getquota`). On Bouchet scratch is reached via the `~/project_pi_<pi_netid>` symlink. Files older than 30 days are deleted (weekly warning emails); artificially extending expiry is forbidden. Plan to re-download weights as needed (`serving/download_model.sh`).
+  * **Model weights → scratch** (10 TiB/group, shared with the whole group — check `getquota`). Shortcuts in home: `~/scratch_pi_<pi_netid>` (scratch) and `~/project_pi_<pi_netid>` (project); `mydirectories` prints the absolute paths (roots `/nfs/roberts/scratch`, `/nfs/roberts/project`). (The storage-docs page wrongly implies scratch is under `project_pi_`; the Bouchet cluster page is right.) Files older than 30 days are deleted (weekly warning emails); artificially extending expiry is forbidden. Plan to re-download weights as needed (`serving/download_model.sh`).
   * **Code, conda env, results → project** (4 TiB/group, visible to the advisor). YCRC pages disagree on whether project is backed up (cluster page: yes; storage page: no, only ≥2-day snapshots) — so **copy results off-cluster after every run**. Results are small (~200 MB for 400 games). Home (125 GiB) is backed up daily.
 * Serving: vLLM (OpenAI-compatible server). Job flow: start server → poll `/health` → write `serving/endpoints/<model>.json` → `python -m experiments.run` → shut down. Weights load offline (`HF_HUB_OFFLINE=1`) from scratch.
 * Docs: https://docs.ycrc.yale.edu/clusters/bouchet/

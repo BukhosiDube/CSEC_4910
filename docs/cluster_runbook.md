@@ -26,26 +26,65 @@ Where things live:
 2. Do compute nodes have internet access, or must downloads go through the transfer node?
 3. Is there a supported vLLM module or container, or should we install vLLM with conda?
 
-Steps 1–8 below (the DeepSeek smoke test) don't depend on the answers;
+Steps 1–9 below (up to the DeepSeek smoke test) don't depend on the answers;
 Qwen3.8-2.4T-A95B does (question 1).
 
-## 1. Log in
+## 1. First-time access (once)
 
-Off campus, connect to the Yale VPN first. Then, on your laptop:
+**a. Get a Bouchet account.** Fill in https://research.computing.yale.edu/account-request
+and name Quanquan as your PI. YCRC emails Quanquan to confirm, and **nothing happens until
+they reply**, so give them a heads-up. The account is usually ready 1–2 business days after
+they confirm. (Try logging in to https://ood-bouchet.ycrc.yale.edu first: if that works,
+you already have one.) If Quanquan's group isn't on your account, use the Group Change
+Request Form so you can reach the group's project and scratch storage.
 
-    ssh NETID@bouchet.ycrc.yale.edu
+**b. Be on the Yale network.** On campus that's automatic; off campus, connect to the
+Yale VPN first. Every step below needs it, including the key uploader.
 
-(Or use the shell in Open OnDemand: https://ood-bouchet.ycrc.yale.edu)
+**c. Set up Duo.** Logins use Duo two-factor. Choose "Duo Push" when asked, and tick
+"Remember me for 90 days" to get fewer prompts.
 
-## 2. Find your storage folders
+**d. Make an SSH key on your laptop** (needed for terminal logins; the web portal doesn't
+need it). In PowerShell on your laptop:
 
-    getquota          # shows your group's project and scratch usage
-    ls -l ~           # shows shortcuts (symlinks) to project/scratch
+    ssh-keygen -t ed25519            # press Enter for the default file; choose a passphrase you'll remember
+    Get-Content $HOME\.ssh\id_ed25519.pub
 
-Check how much of the group's 10 TiB scratch is already used: all weights
-together are about 4 TB.
+Copy the single line that prints (it starts with `ssh-ed25519`) and paste it into
+https://sshkeys.ycrc.yale.edu/ . Wait about 10 minutes for it to reach the cluster.
+Only ever share the `.pub` file: the file without `.pub` is your private key, and YCRC
+will never ask for it.
 
-## 3. Put the code on Bouchet
+## 2. Log in
+
+Two options, both reaching the same cluster and files:
+
+- **Web portal (easiest to start):** https://ood-bouchet.ycrc.yale.edu, sign in with
+  your NetID. It has a file browser and, under "Clusters", a shell (a terminal in the browser).
+- **Terminal:** in PowerShell on your laptop:
+
+      ssh NETID@bouchet.ycrc.yale.edu
+
+  Approve the Duo push. You're now on a **login node**: use it to edit files and submit
+  jobs, but **never run computation there** (that's what `salloc`/`sbatch` jobs are for).
+  The **transfer node** (`transfer-bouchet.ycrc.yale.edu`) is only for moving data.
+
+## 3. Find your storage folders
+
+    mydirectories     # prints the full paths of your home, project and scratch folders
+    getquota          # shows how full the group's project and scratch storage are
+    ls -l ~           # shows the shortcuts in your home folder
+
+In your home folder there are two shortcuts named after Quanquan's NetID:
+
+- `~/project_pi_<pi_netid>` → project storage: code, Python environment, results
+- `~/scratch_pi_<pi_netid>` → scratch storage: model weights (deleted after 30 days)
+
+Make a folder for yourself in each (for example `mkdir ~/project_pi_<pi_netid>/<your_netid>`),
+since both are shared with the whole group. Use `getquota` to check the group's scratch
+has room: all three models together are about 4.2 TB of the 10 TiB.
+
+## 4. Put the code on Bouchet
 
 The repo is private, so Bouchet needs a key to read it. Do this once:
 
@@ -61,27 +100,31 @@ Then tell ssh to use that key for GitHub:
 
 Now clone into project storage:
 
-    cd <your project folder>
+    cd ~/project_pi_<pi_netid>/<your_netid>
     git clone git@github.com:BukhosiDube/CSEC_4910.git
     cd CSEC_4910
 
 Later, to get code changes made on your laptop: `git pull` inside that folder.
 
-## 4. Fill in your paths
+## 5. Fill in your paths
 
     cp serving/cluster.env.example serving/cluster.env
+    mydirectories                   # shows the full project and scratch paths to copy in
     nano serving/cluster.env        # replace the CHANGE_ME paths, save with Ctrl+O, exit Ctrl+X
 
-## 5. Build the Python environment (once, ~20–30 min)
+Set `PROJECT_DIR` to your folder inside project (from step 3) and `SCRATCH_DIR` to your
+folder inside scratch, using the full paths that `mydirectories` prints.
+
+## 6. Build the Python environment (once, ~20–30 min)
 
 YCRC wants environments built on a compute node, so first ask for one:
 
     salloc --partition=devel --cpus-per-task=4 --mem=32G --time=2:00:00
     bash serving/setup_env.sh
 
-When it finishes, stay in this session for step 6.
+When it finishes, stay in this session for step 7.
 
-## 6. Run the tests on Bouchet (no GPU needed)
+## 7. Run the tests on Bouchet (no GPU needed)
 
     source serving/cluster.env
     $CONDA_ENV/bin/python -m pytest -q
@@ -94,7 +137,7 @@ Still in the session, check whether compute nodes can reach the internet
 
     curl -sI https://huggingface.co | head -1      # a "HTTP/2 200" line = yes
 
-## 7. Download DeepSeek V4 Pro (~865 GB, several hours)
+## 8. Download DeepSeek V4 Pro (~865 GB, several hours)
 
 First make sure the group's scratch has room (`getquota`: you need ~0.9 TB free).
 Then use the transfer node, inside `tmux` so a dropped connection doesn't stop it:
@@ -106,7 +149,7 @@ Then use the transfer node, inside `tmux` so a dropped connection doesn't stop i
 Re-running the command resumes where it stopped. Remember the 30-day rule:
 if weeks pass before the main run, scratch may delete these files; re-run it.
 
-## 8. Smoke test: one real game
+## 9. Smoke test: one real game
 
     sbatch --time=06:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
     squeue --me                            # PD = waiting in queue, R = running
@@ -124,7 +167,7 @@ Things to check here, before the pilot:
 - Did any reply stop at the token limit? `grep -c '"finish_reason": "length"'` should be 0.
 - How long did each call take? (`latency_s` in `.calls.jsonl`) — this sizes the pilot and main jobs.
 
-## 9. Copy results to your laptop
+## 10. Copy results to your laptop
 
 On your laptop (VPN on):
 
