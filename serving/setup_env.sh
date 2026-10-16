@@ -8,8 +8,17 @@ set -euo pipefail
 source serving/cluster.env
 
 module load miniconda
-if [ -d "$CONDA_ENV" ]; then
-    echo "Environment already exists at $CONDA_ENV (delete it first to rebuild)."
+# Package download caches are throwaway: keep them in scratch, not home.
+export CONDA_PKGS_DIRS="$SCRATCH_DIR/cache/conda_pkgs"
+export PIP_CACHE_DIR="$SCRATCH_DIR/cache/pip"
+mkdir -p "$CONDA_PKGS_DIRS" "$PIP_CACHE_DIR"
+
+if [ -x "$CONDA_ENV/bin/python" ]; then
+    echo "Environment already exists at $CONDA_ENV; updating its packages."
+elif [ -e "$CONDA_ENV" ]; then
+    echo "Found a half-built environment at $CONDA_ENV (no working python inside)."
+    echo "Remove it, then run this script again:   rm -rf $CONDA_ENV"
+    exit 1
 else
     conda create -y -p "$CONDA_ENV" python=3.12
 fi
