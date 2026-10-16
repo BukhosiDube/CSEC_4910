@@ -24,8 +24,9 @@ Where things live:
 ## 0. Ask YCRC first (one email to research.computing@yale.edu)
 
 1. Are 2-node GPU jobs allowed on `gpu_b200`? (Needed for Qwen3.8-2.4T-A95B.)
-2. Do compute nodes have internet access, or must downloads go through the transfer node?
-3. Is there a supported vLLM module or container, or should we install vLLM with conda?
+
+(Already answered by testing: compute nodes do have internet, and installing vLLM
+ourselves with conda works.)
 
 Steps 1–9 below (up to the DeepSeek smoke test) don't depend on the answers;
 Qwen3.8-2.4T-A95B does (question 1).
@@ -143,12 +144,19 @@ Still in the session, check whether compute nodes can reach the internet
 First make sure the group's scratch has room (`getquota`: you need ~0.9 TB free).
 Then use the transfer node, inside `tmux` so a dropped connection doesn't stop it:
 
-    ssh transfer-bouchet.ycrc.yale.edu
-    tmux                                   # detach with Ctrl+B then D; come back with: tmux attach
+    ssh transfer-bouchet.ycrc.yale.edu       # from the login node
+    tmux                                     # a session that survives disconnects
     cd <repo> && bash serving/download_model.sh deepseek-v4-pro
 
-Re-running the command resumes where it stopped. Remember the 30-day rule:
-if weeks pass before the main run, scratch may delete these files; re-run it.
+Leave it running: press **Ctrl+B, then D** to detach (the download keeps going), and
+you can log out. To check on it later, log in, `ssh transfer-bouchet.ycrc.yale.edu`,
+then `tmux attach`. To see how much has arrived from anywhere:
+
+    du -sh <scratch>/hf
+
+When it finishes it prints the total size. Re-running the command resumes where it
+stopped. Remember the 30-day rule: if weeks pass before the main run, scratch may
+delete these files; re-run it.
 
 ## 9. Smoke test: one real game
 

@@ -137,8 +137,10 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 
 * From the smoke test: actual DeepSeek-0813 size vs H200 memory (download script prints it); whether `reasoning_effort` reaches the model under `--tokenizer-mode deepseek_v4`; thinking is actually returned (`thinking_text` non-empty), how often replies hit `max_tokens` (`finish_reason == "length"`), per-call latency.
 * vLLM versions differ (DeepSeek ≥ 0.20, GLM ≥ 0.28, Qwen nightly): possibly separate conda envs per model.
-* To ask YCRC (research.computing@yale.edu): are 2-node jobs allowed on `gpu_b200`? Do compute nodes have internet (else download on the transfer node)? Is there a vLLM module / is Apptainer recommended, or self-install with conda (current plan)?
-* Does the vLLM version we install support the DeepSeek V4, Qwen3.8 and GLM-5.3 architectures?
+* To ask YCRC (research.computing@yale.edu): are 2-node jobs allowed on `gpu_b200`? (Answered ourselves: compute nodes DO have internet; conda self-install works.)
+* Bouchet env (built 2026-10-16, `$HOME/envs/ipd`): vLLM 0.31.0, torch 2.13.0+cu130. Meets DeepSeek (≥0.20) and GLM (≥0.28); Qwen recipe asks for nightly — check when we get there. cu130 needs a CUDA-13-capable driver on the GPU nodes: check `nvidia-smi` output at the top of the first GPU job log. All 163 tests pass on Bouchet; mock smoke game completes.
+* First `setup_env.sh` run on Bouchet died with "Disk quota exceeded" in both home and scratch although real writes worked minutes later; cause unknown (possibly transient). Script now caches downloads in scratch and refuses half-built envs. If it recurs, email YCRC with the first error lines + `getquota`.
+* `serving/env_freeze.txt` (exact package versions, for Methods) exists only on Bouchet; copy it to the laptop and commit it (Bouchet's deploy key is read-only).
 * "Scratch account": taken to mean scratch *storage* for weights; if a Slurm `--account` is needed, pass it on the `sbatch` command line.
 
 ## Notes for later stages (don't build yet)
