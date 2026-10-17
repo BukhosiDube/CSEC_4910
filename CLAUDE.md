@@ -133,6 +133,12 @@ Output per game (draft — to be finalized with the student in step 5; guiding p
 * Serving: vLLM (OpenAI-compatible server). Job flow: start server → poll `/health` → write `serving/endpoints/<model>.json` → `python -m experiments.run` → shut down. Weights load offline (`HF_HUB_OFFLINE=1`) from scratch.
 * Docs: https://docs.ycrc.yale.edu/clusters/bouchet/
 
+## Current status (update as things move)
+
+* 2026-10-17: Build steps 1–5 done; step 6 in progress. On Bouchet: repo cloned (read-only deploy key) at `/nfs/roberts/project/pi_ql324/bd524/CSEC_4910`, `cluster.env` filled in, env built, 163 tests pass, DeepSeek-V4-Pro-0813 downloaded and verified.
+* **DeepSeek smoke test submitted: Slurm job `29882471`** (`sbatch --time=06:00:00 serving/jobs/deepseek-v4-pro.sbatch config/experiments/smoke.yaml`), pending in the `gpu_h200` queue. Next: read `serving/logs/ipd-deepseek-v4-pro_29882471.out` (and `deepseek-v4-pro_29882471.vllm.log` on failure), then the transcript in `data/raw/smoke/phase1/deepseek-v4-pro/TFT_AD/`. Check: GPU/driver lines, vLLM healthy, reply format, thinking captured, no `finish_reason == "length"`, per-call latency.
+* Waiting on: student to copy `serving/env_freeze.txt` from Bouchet to the laptop for commit; YCRC email about 2-node `gpu_b200` jobs (needed for Qwen) — not yet sent as far as we know.
+
 ## Open questions (resolve with the student when relevant)
 
 * From the smoke test: actual DeepSeek-0813 size vs H200 memory (download script prints it); whether `reasoning_effort` reaches the model under `--tokenizer-mode deepseek_v4`; thinking is actually returned (`thinking_text` non-empty), how often replies hit `max_tokens` (`finish_reason == "length"`), per-call latency.
