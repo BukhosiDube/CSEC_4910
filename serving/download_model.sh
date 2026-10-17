@@ -29,9 +29,24 @@ MAX_ATTEMPTS=${MAX_ATTEMPTS:-10}
 for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
     echo "[$(date '+%F %T')] Downloading $REPO into $HF_HOME (attempt $attempt of $MAX_ATTEMPTS)"
     if "$CONDA_ENV/bin/hf" download "$REPO"; then
-        echo "[$(date '+%F %T')] Download complete. Size on disk:"
-        du -sh "$HF_HOME/hub/models--${REPO//\//--}"
-        exit 0
+        echo "[$(date '+%F %T')] Download finished. Verifying against the model's weight index..."
+        # (du is misleading here: the snapshot folder holds links into the cache.)
+        "$CONDA_ENV/bin/python" - "$HF_HOME/hub/models--${REPO//\//--}" <<'EOF'
+import glob, json, os, sys
+snap = sorted(glob.glob(os.path.join(sys.argv[1], "snapshots", "*")))[-1]
+index = glob.glob(os.path.join(snap, "*.index.json"))
+if not index:
+    sys.exit(f"no *.index.json in {snap}: cannot verify")
+idx = json.load(open(index[0]))
+shards = sorted(set(idx["weight_map"].values()))
+missing = [s for s in shards if not os.path.exists(os.path.join(snap, s))]
+on_disk = sum(os.path.getsize(os.path.join(snap, s)) for s in shards if s not in missing)
+print(f"revision {os.path.basename(snap)}")
+print(f"{len(shards)} weight files, {len(missing)} missing; "
+      f"index total {idx['metadata']['total_size']/1e9:.1f} GB, on disk {on_disk/1e9:.1f} GB")
+sys.exit(1 if missing else 0)
+EOF
+        exit $?
     fi
     echo "[$(date '+%F %T')] Attempt $attempt failed; $(du -sh "$HF_HOME" | cut -f1) downloaded so far. Retrying in 60 s..."
     sleep 60
