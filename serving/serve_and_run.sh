@@ -17,6 +17,7 @@ set -euo pipefail
 
 CLUSTER_ENV=${CLUSTER_ENV:-serving/cluster.env}
 source "$CLUSTER_ENV"
+source serving/cuda_toolkit.sh             # CUDA_HOME for DeepGEMM's runtime kernel compilation
 export HF_HOME HF_HUB_OFFLINE=1            # weights must already be in scratch
 PY=${PY_CMD:-$CONDA_ENV/bin/python}
 VLLM=${VLLM_CMD:-$CONDA_ENV/bin/vllm}
