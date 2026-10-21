@@ -30,6 +30,6 @@ then :; else echo "(python exited with an error; see above)"; fi
 echo "=================== DeepGEMM messages ==================="
 grep -iE "deep_?gemm" "$LOG" | grep -v "  #[0-9]" | cut -c1-220 | head -n 12 || echo "(none)"
 echo "=================== RESULT ==================="
-grep -q "Selected DeepGemm" "$LOG" && echo "DeepGEMM was used: yes" || echo "DeepGEMM was used: NO (test inconclusive)"
+grep -qiE "Selected .*DeepGemm" "$LOG" && echo "DeepGEMM was used: yes" || echo "DeepGEMM was used: NO (test inconclusive)"
 grep -q "home_path" "$LOG" && echo "CUDA toolkit error: STILL PRESENT" || echo "CUDA toolkit error: none"
 grep -q "^GENERATED:" "$LOG" && echo "Generation: OK" || echo "Generation: FAILED"
