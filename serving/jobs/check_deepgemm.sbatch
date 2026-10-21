@@ -14,7 +14,7 @@
 set -euo pipefail
 [ -f serving/cluster.env ] || { echo "Submit from the repo root."; exit 1; }
 source serving/cluster.env
-source serving/cuda_toolkit.sh
+source serving/job_env.sh
 export HF_HOME
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
 
@@ -27,6 +27,8 @@ print("GENERATED:", out[0].outputs[0].text)
 EOF
 then :; else echo "(python exited with an error; see above)"; fi
 
+echo "=================== DeepGEMM messages ==================="
+grep -iE "deep_?gemm" "$LOG" | grep -v "  #[0-9]" | cut -c1-220 | head -n 12 || echo "(none)"
 echo "=================== RESULT ==================="
 grep -q "Selected DeepGemm" "$LOG" && echo "DeepGEMM was used: yes" || echo "DeepGEMM was used: NO (test inconclusive)"
 grep -q "home_path" "$LOG" && echo "CUDA toolkit error: STILL PRESENT" || echo "CUDA toolkit error: none"

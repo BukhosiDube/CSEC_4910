@@ -24,7 +24,7 @@ else
 fi
 
 "$CONDA_ENV/bin/pip" install --upgrade pip
-"$CONDA_ENV/bin/pip" install vllm pyyaml "huggingface_hub[cli]" pytest
+"$CONDA_ENV/bin/pip" install vllm pyyaml "huggingface_hub[cli]" ninja pytest
 
 # Record exactly what was installed (goes into the Methods section).
 "$CONDA_ENV/bin/pip" freeze > serving/env_freeze.txt
