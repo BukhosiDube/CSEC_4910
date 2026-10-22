@@ -61,4 +61,5 @@ echo "[$(date -Is)] vLLM healthy after ${SECONDS}s"
 
 echo "{\"base_url\": \"http://127.0.0.1:$PORT/v1\"}" > "$ENDPOINT_FILE"
 # shellcheck disable=SC2086
-"$PY" -m experiments.run "$EXPERIMENT" --concurrency "${CONCURRENCY:-32}" ${RUN_EXTRA_ARGS:-}
+# Only this model's games: a plan like main.yaml lists several subjects, each served by its own job.
+"$PY" -m experiments.run "$EXPERIMENT" --subject "$MODEL_KEY" --concurrency "${CONCURRENCY:-32}" ${RUN_EXTRA_ARGS:-}

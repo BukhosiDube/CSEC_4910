@@ -111,6 +111,23 @@ def test_same_spec_same_game(tmp_path):
     assert moves(tmp_path / "a") == moves(tmp_path / "b")
 
 
+MAIN = PILOT.with_name("main.yaml")
+
+
+def test_cli_subject_filter_runs_only_that_models_games(tmp_path, capsys):
+    """A DeepSeek job given main.yaml (two subjects) must not touch the Qwen games."""
+    assert main([str(MAIN), "--mock", "--subject", "deepseek-v4-pro", "--limit", "4",
+                 "--out", str(tmp_path)]) == 0
+    played = {p.relative_to(tmp_path).parts[2] for p in tmp_path.rglob("*.summary.json")}
+    assert played == {"deepseek-v4-pro"}
+    assert "4 games planned" in capsys.readouterr().out
+
+
+def test_cli_subject_filter_with_no_games_is_an_error(tmp_path):
+    with pytest.raises(SystemExit):
+        main([str(PILOT), "--mock", "--subject", "qwen3.8-2.4t-a95b", "--out", str(tmp_path)])
+
+
 def test_cli_refuses_mock_output_in_real_data_dir():
     from experiments.run import DEFAULT_OUT
     with pytest.raises(SystemExit):

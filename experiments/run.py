@@ -100,13 +100,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--mock", action="store_true", help="use a fake model (no server needed)")
+    ap.add_argument("--subject", action="append", default=None, metavar="MODEL",
+                    help="only play games for this subject model (repeatable). A GPU job serves "
+                         "one model, so it runs only that model's share of a multi-model plan.")
     args = ap.parse_args(argv)
     if args.out is None:
         args.out = MOCK_OUT if args.mock else DEFAULT_OUT
     if args.mock and args.out.resolve() == DEFAULT_OUT.resolve():
         ap.error("--mock output may not go to data/raw: real runs would skip those fake games")
 
-    specs = load_plan(args.experiment)[: args.limit]
+    specs = load_plan(args.experiment)
+    if args.subject:
+        specs = [s for s in specs if s.model in args.subject]
+        if not specs:
+            ap.error(f"no games in {args.experiment} for subject(s) {args.subject}")
+    specs = specs[: args.limit]
     backends: dict[str, Backend] = {}
     for model in sorted({s.model for s in specs}):
         backends[model] = (MockBackend(dry_run_responder, name=f"mock[{model}]") if args.mock
