@@ -125,7 +125,7 @@ def test_cli_subject_filter_runs_only_that_models_games(tmp_path, capsys):
 
 def test_cli_subject_filter_with_no_games_is_an_error(tmp_path):
     with pytest.raises(SystemExit):
-        main([str(PILOT), "--mock", "--subject", "qwen3.8-2.4t-a95b", "--out", str(tmp_path)])
+        main([str(PILOT), "--mock", "--subject", "glm-5.3", "--out", str(tmp_path)])   # not a subject
 
 
 def test_cli_refuses_mock_output_in_real_data_dir():
@@ -137,10 +137,10 @@ def test_cli_refuses_mock_output_in_real_data_dir():
 def test_cli_mock_run_end_to_end(tmp_path, capsys):
     assert main([str(PILOT), "--mock", "--out", str(tmp_path), "--concurrency", "8"]) == 0
     summaries = list(tmp_path.rglob("*.summary.json"))
-    assert len(summaries) == 50
+    assert len(summaries) == 100
     out = capsys.readouterr().out
-    assert "50 games planned" in out
+    assert "100 games planned" in out
 
     # Second run: everything is skipped.
     assert main([str(PILOT), "--mock", "--out", str(tmp_path)]) == 0
-    assert "done: skipped 50" in capsys.readouterr().out
+    assert "done: skipped 100" in capsys.readouterr().out

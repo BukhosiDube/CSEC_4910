@@ -34,15 +34,40 @@ SERVER_LOG=serving/logs/${MODEL_KEY}_${SLURM_JOB_ID:-local}.vllm.log
 echo "[$(date -Is)] job ${SLURM_JOB_ID:-local} on $(hostname): $MODEL_KEY ($MODEL_REPO), TP=$TP_SIZE, port $PORT"
 command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 
+# Multi-node jobs (Qwen on 2 B200 nodes): this script runs on the job's first node, which
+# serves the API as node-rank 0; each other node runs a headless vLLM started with srun.
+# Flags per the vLLM multi-node docs (multiprocessing backend, no Ray).
+NNODES=${SLURM_JOB_NUM_NODES:-1}
+MULTINODE_ARGS=()
+WORKER_PIDS=()
+if (( NNODES > 1 )); then
+    HEAD_HOST=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+    HEAD_ADDR=$(getent ahostsv4 "$HEAD_HOST" | awk 'NR == 1 {print $1}')
+    MULTINODE_ARGS=(--nnodes "$NNODES" --master-addr "$HEAD_ADDR")
+    echo "multi-node: $NNODES nodes ($(scontrol show hostnames "$SLURM_JOB_NODELIST" | paste -sd ' ')), head $HEAD_ADDR"
+    for (( rank = 1; rank < NNODES; rank++ )); do
+        # shellcheck disable=SC2086
+        srun --nodes=1 --ntasks=1 --relative="$rank" --export=ALL \
+            $VLLM serve "$MODEL_REPO" --tensor-parallel-size "$TP_SIZE" \
+            "${MULTINODE_ARGS[@]}" --node-rank "$rank" --headless ${VLLM_EXTRA_ARGS:-} \
+            > "serving/logs/${MODEL_KEY}_${SLURM_JOB_ID:-local}.rank${rank}.vllm.log" 2>&1 &
+        WORKER_PIDS+=($!)
+    done
+    MULTINODE_ARGS+=(--node-rank 0)
+fi
+
 # shellcheck disable=SC2086  # VLLM_CMD / VLLM_EXTRA_ARGS are intentionally word-split
 $VLLM serve "$MODEL_REPO" --host 127.0.0.1 --port "$PORT" \
-    --tensor-parallel-size "$TP_SIZE" ${VLLM_EXTRA_ARGS:-} > "$SERVER_LOG" 2>&1 &
+    --tensor-parallel-size "$TP_SIZE" ${MULTINODE_ARGS[@]+"${MULTINODE_ARGS[@]}"} \
+    ${VLLM_EXTRA_ARGS:-} > "$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 
 cleanup() {
     rm -f "$ENDPOINT_FILE"
-    kill "$SERVER_PID" 2>/dev/null || true
-    wait "$SERVER_PID" 2>/dev/null || true
+    for pid in "$SERVER_PID" ${WORKER_PIDS[@]+"${WORKER_PIDS[@]}"}; do
+        kill "$pid" 2>/dev/null || true
+    done
+    wait 2>/dev/null || true
     echo "[$(date -Is)] server stopped"
 }
 trap cleanup EXIT
@@ -52,6 +77,12 @@ until curl -sf "http://127.0.0.1:$PORT/health" > /dev/null; do
     if ! kill -0 "$SERVER_PID" 2>/dev/null; then
         echo "vLLM exited before becoming healthy. Last lines of $SERVER_LOG:"; tail -n 40 "$SERVER_LOG"; exit 1
     fi
+    for pid in ${WORKER_PIDS[@]+"${WORKER_PIDS[@]}"}; do
+        if ! kill -0 "$pid" 2>/dev/null; then
+            echo "A vLLM worker node exited early. See serving/logs/${MODEL_KEY}_${SLURM_JOB_ID:-local}.rank*.vllm.log"
+            exit 1
+        fi
+    done
     if (( SECONDS > deadline )); then
         echo "vLLM not healthy after ${HEALTH_TIMEOUT_MIN:-60} min. See $SERVER_LOG"; exit 1
     fi

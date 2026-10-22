@@ -182,6 +182,33 @@ On your laptop (VPN on):
 
     scp -r NETID@transfer-bouchet.ycrc.yale.edu:<repo>/data ./bouchet_data
 
+## 11. Qwen3.8-2.4T-A95B (2 B200 nodes)
+
+**a. Check our vLLM can run it** (seconds, no GPU; login node is fine):
+
+    source serving/cluster.env
+    $CONDA_ENV/bin/python -c "from vllm import ModelRegistry; print('Qwen3_5MoeForCausalLM' in ModelRegistry.get_supported_archs())"
+    $CONDA_ENV/bin/python -c "import transformers; print(transformers.__version__)"
+    $CONDA_ENV/bin/vllm serve --help=all 2>/dev/null | grep -E -- "--nnodes|--node-rank|--master-addr|--headless" | head
+
+Want: `True`; a transformers version (the recipe asks for ≥ 5.4); and all four flags listed.
+If the first prints `False`, Qwen needs a newer vLLM in a separate environment: ask Claude.
+
+**b. Download the weights** (~2.5 TB; transfer node, inside tmux; the 30-day scratch clock
+starts now):
+
+    df -h /nfs/roberts/scratch/pi_ql324/bd524      # need ~2.5 TB free
+    ssh transfer  ->  tmux  ->  cd <repo>  ->  bash serving/download_model.sh qwen3.8-2.4t-a95b
+
+**c. Smoke test, then pilot, then main** (each needs 2 whole B200 nodes free at once, so
+expect long queue waits):
+
+    sbatch --time=06:00:00 serving/jobs/qwen3.8-2.4t-a95b.sbatch config/experiments/smoke.yaml
+
+Logs: `serving/logs/ipd-qwen3.8-2.4t-a95b_<job>.out`, plus `qwen3.8-2.4t-a95b_<job>.vllm.log`
+(first node) and `..._<job>.rank1.vllm.log` (second node). In the vLLM logs, `NET/IB` means
+the two nodes talk over the fast InfiniBand network; `NET/Socket` means slow TCP.
+
 ## When something goes wrong
 
 | Symptom | Where to look / what to do |

@@ -40,7 +40,7 @@ def test_spec_is_frozen():
 
 def test_pilot_plan():
     specs = load_plan(CONFIG / "pilot.yaml")
-    assert len(specs) == 1 * 10 * 5
+    assert len(specs) == 2 * 10 * 5                  # 2 subjects x 10 conditions x 5 trials
     assert len({s.game_id for s in specs}) == len(specs)
     p0 = [s for s in specs if s.phase == "phase0"]
     assert {s.condition for s in p0} == {"AC", "AD", "TFT", "GRIM"}
