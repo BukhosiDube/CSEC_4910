@@ -209,6 +209,77 @@ Logs: `serving/logs/ipd-qwen3.8-2.4t-a95b_<job>.out`, plus `qwen3.8-2.4t-a95b_<j
 (first node) and `..._<job>.rank1.vllm.log` (second node). In the vLLM logs, `NET/IB` means
 the two nodes talk over the fast InfiniBand network; `NET/Socket` means slow TCP.
 
+## 12. Delta (NCSA): a second cluster for DeepSeek
+
+Delta runs the same code with the same model settings: each model's vLLM settings live in
+`serving/models/<model>.sh`, and only the job files (which GPUs to ask for, which allocation
+pays) differ per cluster (`serving/jobs/delta/`). Facts that differ from Bouchet:
+
+- Log in with `ssh bdube@login.delta.ncsa.illinois.edu`: NCSA password + NCSA Duo (no SSH keys).
+  tmux sessions live on one login node (`dt-login01`–`04`): note which one, and
+  `ssh dt-login04` from another login node to get back to it.
+- Every job names an allocation: GPU jobs `--account=bixt-delta-gpu` (3,000 hours), CPU jobs
+  `bixt-delta-cpu`. A whole H200 node costs **~24 of the 3,000 GPU hours per hour**, from
+  the moment it starts (weight loading included). Check the balance with `accounts`.
+- Storage is shared by everyone in allocation `bixt`. Weights go in `/work/hdd/bixt/bdube`
+  (1 TB for the whole allocation: one model at a time), code + results in `/projects/bixt/bdube`.
+
+**a. Get Bouchet's package list into git (once, on your laptop).** Delta must install the
+same vLLM/torch versions as Bouchet, and `setup_env.sh` refuses to build without the list.
+
+    scp bd524@transfer-bouchet.ycrc.yale.edu:/nfs/roberts/project/pi_ql324/bd524/CSEC_4910/serving/env_freeze.txt serving/
+
+Then commit and push it (or ask Claude to).
+
+**b. Find Delta's conda module** (login node):
+
+    module spider conda; module spider miniforge; module spider anaconda
+
+Note the module name that provides `conda` (e.g. `anaconda3_cpu`); it goes in step d.
+
+**c. Deploy key** (as in section 4, but a new key and a new GitHub entry titled "Delta"):
+
+    ssh-keygen -t ed25519 -f ~/.ssh/csec4910_deploy -N ""
+    cat ~/.ssh/csec4910_deploy.pub
+    printf 'Host github.com\n  IdentityFile ~/.ssh/csec4910_deploy\n' >> ~/.ssh/config
+    chmod 600 ~/.ssh/config
+
+**d. Clone and fill in settings:**
+
+    cd /projects/bixt/bdube
+    git clone git@github.com:BukhosiDube/CSEC_4910.git && cd CSEC_4910
+    cp serving/cluster.delta.env.example serving/cluster.env
+    nano serving/cluster.env          # set CONDA_MODULE to the name from step b
+
+**e. Build the environment and run the tests** (compute node, ~30 min; the interactive
+CPU partition allows 1 hour):
+
+    srun --account=bixt-delta-cpu --partition=cpu-interactive --cpus-per-task=4 --mem=32G --time=1:00:00 --pty bash
+    bash serving/setup_env.sh
+    source serving/cluster.env && $CONDA_ENV/bin/python -m pytest -q
+    exit
+
+The end of `setup_env.sh` prints the differences from Bouchet's package list: there should
+be none apart from the `# python` and `file://` lines. Show anything else to Claude.
+
+**f. Download the weights** (a CPU job; ~893 GB for DeepSeek). First check `quota`:
+`/work/hdd/bixt` needs ~900 GB free, and other `bixt` members share it.
+
+    sbatch serving/jobs/delta/download.sbatch deepseek-v4-pro
+    tail -f serving/logs/ipd-download_<jobid>.out
+
+**g. Smoke test, then real runs:**
+
+    sbatch --time=06:00:00 serving/jobs/delta/deepseek-v4-pro.sbatch config/experiments/smoke.yaml
+    squeue -u bdube
+
+A run on Delta must use a **different experiment name** from any run of the same model on
+Bouchet: the same name means the same game_ids and seeds, i.e. duplicate games, not new data.
+
+**h. Copy results to your laptop:**
+
+    scp -r bdube@login.delta.ncsa.illinois.edu:/projects/bixt/bdube/CSEC_4910/data ./delta_data
+
 ## When something goes wrong
 
 | Symptom | Where to look / what to do |

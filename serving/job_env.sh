@@ -19,7 +19,9 @@ if [ -n "${CUDA_MODULE:-}" ]; then
     set +u                       # Lmod's module function trips over `set -u`
     module load "$CUDA_MODULE"
     set -u
-    export CUDA_HOME=${CUDA_HOME:-${EBROOTCUDA:-}}
+    # Bouchet's modules set EBROOTCUDA; otherwise (e.g. Delta) find the toolkit from nvcc.
+    NVCC=$(command -v nvcc || true)
+    export CUDA_HOME=${CUDA_HOME:-${EBROOTCUDA:-${NVCC:+$(dirname "$(dirname "$NVCC")")}}}
 fi
 if [ -z "${CUDA_HOME:-}" ] || [ ! -d "$CUDA_HOME" ]; then
     echo "WARNING: CUDA_HOME is not set to a CUDA toolkit; DeepGEMM (DeepSeek, GLM) will fail."

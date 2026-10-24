@@ -5,6 +5,8 @@
 # Big models take hours: run on the transfer node inside tmux so a dropped
 # connection doesn't kill it (from the login node: `ssh transfer`):
 #     ssh transfer  ->  tmux  ->  cd <repo>  ->  bash serving/download_model.sh deepseek-v4-pro
+# On Delta (no transfer node), run it as a CPU job instead:
+#     sbatch serving/jobs/delta/download.sbatch deepseek-v4-pro
 # Re-running is safe: files already downloaded are skipped. Scratch deletes
 # files after 30 days, so re-run this before a job if the weights were purged.
 #

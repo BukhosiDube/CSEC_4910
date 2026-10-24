@@ -14,17 +14,7 @@
 #SBATCH --time=2-00:00:00
 #SBATCH --output=serving/logs/%x_%j.out
 
-MODEL_KEY=deepseek-v4-pro
 EXPERIMENT=${1:?usage: sbatch serving/jobs/deepseek-v4-pro.sbatch <experiment.yaml>}
-HEALTH_TIMEOUT_MIN=90          # loading ~0.9 TB from scratch can take a while
-CONCURRENCY=32                 # games played at the same time
 
-# Layout from the vLLM DeepSeek-V4 recipe for H200: data parallel 8 + expert parallel
-# (each GPU holds the attention layers; the experts are spread over all 8 GPUs).
-TP_SIZE=1
-# max-model-len: prompt (<5k tokens at round 50) + max_tokens 32768 (thinking on), with margin.
-VLLM_EXTRA_ARGS="--data-parallel-size 8 --enable-expert-parallel \
-  --max-model-len 49152 --kv-cache-dtype fp8 --trust-remote-code \
-  --tokenizer-mode deepseek_v4 --reasoning-parser deepseek_v4"
-
+source serving/models/deepseek-v4-pro.sh     # vLLM settings, shared with the Delta job file
 source serving/serve_and_run.sh
