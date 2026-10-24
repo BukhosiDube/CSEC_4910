@@ -231,11 +231,8 @@ same vLLM/torch versions as Bouchet, and `setup_env.sh` refuses to build without
 
 Then commit and push it (or ask Claude to).
 
-**b. Find Delta's conda module** (login node):
-
-    module spider conda; module spider miniforge; module spider anaconda
-
-Note the module name that provides `conda` (e.g. `anaconda3_cpu`); it goes in step d.
+**b. Conda on Delta** comes from the module `miniforge3-python` (already set in
+`serving/cluster.delta.env.example`).
 
 **c. Deploy key** (as in section 4, but a new key and a new GitHub entry titled "Delta"):
 
@@ -249,7 +246,6 @@ Note the module name that provides `conda` (e.g. `anaconda3_cpu`); it goes in st
     cd /projects/bixt/bdube
     git clone git@github.com:BukhosiDube/CSEC_4910.git && cd CSEC_4910
     cp serving/cluster.delta.env.example serving/cluster.env
-    nano serving/cluster.env          # set CONDA_MODULE to the name from step b
 
 **e. Build the environment and run the tests** (compute node, ~30 min; the interactive
 CPU partition allows 1 hour):
