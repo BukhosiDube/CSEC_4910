@@ -15,12 +15,14 @@
 #SBATCH --ntasks-per-node=1
 #SBATCH --gpus-per-node=8
 #SBATCH --cpus-per-task=32
-#SBATCH --mem=1500G
+# --mem=0 = the whole node (~2 TB), room to keep the prewarmed weights in RAM.
+#SBATCH --mem=0
 #SBATCH --time=2-00:00:00
 #SBATCH --output=serving/logs/%x_%j.out
 
 EXPERIMENT=${1:?usage: sbatch serving/jobs/delta/glm-5.3.sbatch <experiment.yaml>}
 HEALTH_TIMEOUT_MIN=120         # weights come from /work/hdd (spinning disks), slower than Bouchet's scratch
+PREWARM_WEIGHTS=1              # read the weights into RAM first (see serving/serve_and_run.sh)
 
 source serving/models/glm-5.3.sh     # vLLM settings
 source serving/serve_and_run.sh

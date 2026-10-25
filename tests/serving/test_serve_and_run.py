@@ -62,6 +62,23 @@ def test_full_job_with_fake_server(tmp_path):
     assert s["checks_total"] == 16
 
 
+def test_prewarm_reads_the_weights_then_serves(tmp_path):
+    snapshot = tmp_path / "hf" / "hub" / "models--deepseek-ai--DeepSeek-V4-Pro-0813" / "snapshots" / "abc"
+    snapshot.mkdir(parents=True)
+    for i in (1, 2):
+        (snapshot / f"model-0000{i}-of-00002.safetensors").write_bytes(b"\0" * 1024)
+    proc = run_script(tmp_path, PREWARM_WEIGHTS="1")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "prewarm: reading 2 weight files" in proc.stdout and "prewarm done" in proc.stdout
+    assert "vLLM healthy" in proc.stdout
+
+
+def test_prewarm_without_weights_fails_before_starting_vllm(tmp_path):
+    proc = run_script(tmp_path, PREWARM_WEIGHTS="1")
+    assert proc.returncode != 0
+    assert "No weights found" in proc.stdout and "vLLM healthy" not in proc.stdout
+
+
 def test_server_that_dies_fails_the_job(tmp_path):
     proc = run_script(tmp_path, VLLM_CMD="false")      # a "server" that exits immediately
     assert proc.returncode != 0

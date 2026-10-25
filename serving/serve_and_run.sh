@@ -34,6 +34,20 @@ SERVER_LOG=serving/logs/${MODEL_KEY}_${SLURM_JOB_ID:-local}.vllm.log
 echo "[$(date -Is)] job ${SLURM_JOB_ID:-local} on $(hostname): $MODEL_KEY ($MODEL_REPO), TP=$TP_SIZE, port $PORT"
 command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 
+# PREWARM_WEIGHTS=1 (Delta): read every weight file once, front to back, before vLLM starts,
+# so they sit in the node's RAM. vLLM's 8 processes otherwise read the files in scattered
+# pieces, which spinning disks serve ~30x slower (Delta job 23168463 timed out at 50/66
+# files after 2 h; a front-to-back read of all 893 GB took 8 min 40 s, job 23201101).
+if [ "${PREWARM_WEIGHTS:-0}" = 1 ]; then
+    SNAPSHOT=$(ls -d "$HF_HOME/hub/models--${MODEL_REPO//\//--}/snapshots/"*/ 2>/dev/null | tail -n 1 || true)
+    if [ -z "$SNAPSHOT" ] || ! ls "$SNAPSHOT" | grep -q '\.safetensors$'; then
+        echo "No weights found for $MODEL_REPO under $HF_HOME: run serving/download_model.sh $MODEL_KEY"; exit 1
+    fi
+    echo "[$(date -Is)] prewarm: reading $(ls "$SNAPSHOT" | grep -c '\.safetensors$') weight files into memory..."
+    ( cd "$SNAPSHOT" && ls | grep '\.safetensors$' | xargs -P 8 -I{} dd if={} of=/dev/null bs=16M status=none )
+    echo "[$(date -Is)] prewarm done"
+fi
+
 # Multi-node jobs (Qwen on 2 B200 nodes): this script runs on the job's first node, which
 # serves the API as node-rank 0; each other node runs a headless vLLM started with srun.
 # Flags per the vLLM multi-node docs (multiprocessing backend, no Ray).
