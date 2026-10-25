@@ -17,6 +17,9 @@ fi
 
 if [ -n "${CUDA_MODULE:-}" ]; then
     set +u                       # Lmod's module function trips over `set -u`
+    # Modules a cluster loads by default that conflict with CUDA_MODULE (Delta: cudatoolkit).
+    # shellcheck disable=SC2086
+    if [ -n "${MODULES_UNLOAD:-}" ]; then module unload $MODULES_UNLOAD; fi
     module load "$CUDA_MODULE"
     set -u
     # Bouchet's modules set EBROOTCUDA; otherwise (e.g. Delta) find the toolkit from nvcc.
