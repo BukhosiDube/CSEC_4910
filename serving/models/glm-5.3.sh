@@ -10,6 +10,10 @@ MODEL_KEY=glm-5.3
 HEALTH_TIMEOUT_MIN=${HEALTH_TIMEOUT_MIN:-90}
 CONCURRENCY=32
 TP_SIZE=8                       # one copy of the model split over the node's 8 GPUs
+# vLLM's own wait for the engine to be ready (default 600 s) is shorter than this model's
+# start-up: Bouchet job 30666941 (2026-10-26) loaded, sized its KV cache, then spent ~14 min
+# compiling kernels, and the API server gave up at 10 min. HEALTH_TIMEOUT_MIN is the real limit.
+export VLLM_ENGINE_READY_TIMEOUT_S=3600
 # MTP = the model drafts 5 tokens ahead and checks them: faster, same output distribution.
 # max-model-len: the recipe leaves the 1M-token default, which 8xH200 can't hold a useful KV
 # cache for; we need prompt (<5k tokens) + max_tokens 32768, the same cap as the subjects.
