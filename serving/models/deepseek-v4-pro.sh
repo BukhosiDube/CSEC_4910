@@ -11,8 +11,9 @@ CONCURRENCY=32                 # games played at the same time
 TP_SIZE=1
 # vLLM's own wait for the engine to be ready (default 600 s) is shorter than this model's
 # start-up: Bouchet job 30666941 (2026-10-26) loaded, sized its KV cache, then spent ~14 min
-# compiling kernels, and the API server gave up at 10 min. HEALTH_TIMEOUT_MIN is the real limit.
-export VLLM_ENGINE_READY_TIMEOUT_S=3600
+# compiling kernels, and the API server gave up at 10 min. Set above every HEALTH_TIMEOUT_MIN
+# (90-120 min), so the job's own limit is the only one that applies.
+export VLLM_ENGINE_READY_TIMEOUT_S=7200
 # max-model-len: prompt (<5k tokens at round 50) + max_tokens 32768 (thinking on), with margin.
 #
 # Memory (Bouchet job 30158459, 2026-10-24): the weights take 122.9 of each H200's 139.8 GiB
