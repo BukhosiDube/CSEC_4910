@@ -78,10 +78,18 @@ SERVER_PID=$!
 
 cleanup() {
     rm -f "$ENDPOINT_FILE"
-    for pid in "$SERVER_PID" ${WORKER_PIDS[@]+"${WORKER_PIDS[@]}"}; do
-        kill "$pid" 2>/dev/null || true
+    local pids=("$SERVER_PID" ${WORKER_PIDS[@]+"${WORKER_PIDS[@]}"}) pid waited=0
+    for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+    # Give vLLM up to 60 s to exit, then force it. Never wait without a limit: on Delta job
+    # 23201395 a plain `wait` hung for ~1 h 45 min after the health timeout, burning GPU hours.
+    while (( waited < 60 )); do
+        alive=0
+        for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null && alive=1; done
+        (( alive )) || break
+        sleep 5; waited=$((waited + 5))
     done
-    wait 2>/dev/null || true
+    for pid in "${pids[@]}"; do kill -9 "$pid" 2>/dev/null || true; done
+    # Anything vLLM started that is still alive is killed by Slurm when this script exits.
     echo "[$(date -Is)] server stopped"
 }
 trap cleanup EXIT
