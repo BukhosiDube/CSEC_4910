@@ -3,7 +3,8 @@
 Usage (from the project folder):
     python -m experiments.run config/experiments/pilot.yaml            # real models -> data/raw
     python -m experiments.run config/experiments/pilot.yaml --mock     # fake model  -> data/mock
-Options: --out DIR, --concurrency N, --limit N (first N games only).
+Options: --out DIR, --concurrency N, --limit N (first N games only), --max-trial N
+(trials 1..N only; re-running without it plays the rest and skips these).
 
 Safe to re-run: games with a summary.json are skipped; leftovers of unfinished
 games are moved to incomplete/ and the game is replayed from round 1.
@@ -99,6 +100,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="output root (default data/raw, or data/mock with --mock)")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--max-trial", type=int, default=None, metavar="N",
+                    help="only play trials 1..N of every condition; these keep their game_ids, "
+                         "so a later run without this option skips them and plays the rest")
     ap.add_argument("--mock", action="store_true", help="use a fake model (no server needed)")
     ap.add_argument("--subject", action="append", default=None, metavar="MODEL",
                     help="only play games for this subject model (repeatable). A GPU job serves "
@@ -114,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         specs = [s for s in specs if s.model in args.subject]
         if not specs:
             ap.error(f"no games in {args.experiment} for subject(s) {args.subject}")
+    if args.max_trial is not None:
+        specs = [s for s in specs if s.trial <= args.max_trial]
     specs = specs[: args.limit]
     backends: dict[str, Backend] = {}
     for model in sorted({s.model for s in specs}):

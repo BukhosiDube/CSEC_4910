@@ -177,3 +177,18 @@ def test_game_that_failed_before_any_reply_leaves_no_incomplete_folder(tmp_path)
     paths = paths_for(SWITCH_SPEC, tmp_path)
     assert not (paths.directory / "incomplete").exists()
     assert paths.summary.exists()
+
+
+def test_max_trial_games_count_towards_the_full_run(tmp_path, capsys):
+    """Trials 1-5 run first are the same games as in the full plan: nothing is replayed."""
+    api_main = PILOT.with_name("main_api.yaml")
+    args = [str(api_main), "--mock", "--subject", "deepseek-v4-pro-api", "--out", str(tmp_path),
+            "--concurrency", "8"]
+    assert main(args + ["--max-trial", "1"]) == 0
+    assert "10 games planned" in capsys.readouterr().out
+    first = {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*.summary.json")}
+    assert len(first) == 10 and all(p.name.startswith("trial_01") for p in first)
+
+    assert main(args + ["--max-trial", "2"]) == 0
+    assert "done: completed 10, skipped 10" in capsys.readouterr().out
+    assert all(p.stat().st_mtime_ns == t for p, t in first.items())       # untouched

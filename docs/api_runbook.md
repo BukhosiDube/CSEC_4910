@@ -22,10 +22,17 @@ A healthy run ends with `done: completed 1`. Results land in `data/raw/smoke_api
 
 ## 3. Pilot, then main
 
-    .venv\Scripts\python.exe -m experiments.run config/experiments/pilot_api.yaml --subject deepseek-v4-pro-api --concurrency 16
-    .venv\Scripts\python.exe -m experiments.run config/experiments/main_api.yaml --subject deepseek-v4-pro-api --concurrency 16
+The pilot is trials 1 to 5 of the main experiment, so if nothing needs changing those games
+count as main data. Run each model in its own PowerShell window (set the key in both):
 
-Keep the laptop awake while these run.
+    .venv\Scripts\python.exe -m experiments.run config/experiments/main_api.yaml --subject deepseek-v4-pro-api --max-trial 5 --concurrency 16
+    .venv\Scripts\python.exe -m experiments.run config/experiments/main_api.yaml --subject qwen3.8-max-api --max-trial 5 --concurrency 16
+
+After checking the pilot, run the same commands without `--max-trial 5`: finished games are
+skipped and only trials 6 to 20 are played. If the pilot shows that a setting or prompt must
+change, copy `main_api.yaml` to a new name first, so that old and new games never mix.
+
+Keep both windows open and the laptop awake while these run.
 
 ## If a run stops
 
