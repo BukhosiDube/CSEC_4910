@@ -10,7 +10,7 @@ Type this in your own terminal. Never put the key in a repo file or paste it int
 
 ## 2. Smoke test: one game per model
 
-Start with DeepSeek, the cheaper one:
+Start with DeepSeek, the cheaper one (hosted by Alibaba; no Alibaba account needed):
 
     .venv\Scripts\python.exe -m experiments.run config/experiments/smoke_api.yaml --subject deepseek-v4-pro-api
 
@@ -25,8 +25,7 @@ A healthy run ends with `done: completed 1`. Results land in `data/raw/smoke_api
     .venv\Scripts\python.exe -m experiments.run config/experiments/pilot_api.yaml --subject deepseek-v4-pro-api --concurrency 16
     .venv\Scripts\python.exe -m experiments.run config/experiments/main_api.yaml --subject deepseek-v4-pro-api --concurrency 16
 
-Keep the laptop awake while these run. DeepSeek's prices double on weekdays 01:00-04:00 and
-06:00-10:00 UTC (9 pm-midnight and 2-6 am Eastern, during daylight time).
+Keep the laptop awake while these run.
 
 ## If a run stops
 

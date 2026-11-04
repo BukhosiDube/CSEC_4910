@@ -50,16 +50,17 @@ models:
     model: deepseek/deepseek-v4-pro-0813      # the same checkpoint as deepseek-v4-pro; NOT deepseek/deepseek-v4-pro (0423 preview)
     base_url: https://openrouter.ai/api/v1
     api_key_env: OPENROUTER_API_KEY
-    capabilities: [logprobs]                  # this provider has no seed parameter
+    capabilities: [seed]
     sampling: {temperature: 1.0, max_tokens: 32768}
     extra_body:
       reasoning: {effort: low}
-      provider: {order: [deepseek], allow_fallbacks: false, require_parameters: true}
+      provider: {order: [alibaba], allow_fallbacks: false, require_parameters: true}
       usage: {include: true}
     notes: >-
-      Served by DeepSeek itself. Its docs say thinking mode ignores temperature, so the sampling
-      temperature is DeepSeek's own fixed value: state this in Methods. Prices double on weekdays
-      01:00-04:00 and 06:00-10:00 UTC.
+      Served by Alibaba, not DeepSeek (student decision 2026-11-04): DeepSeek's own API is blocked by
+      the account's no-training privacy setting, and it ignores temperature and has no seed in
+      thinking mode. Alibaba lists both, and also serves Qwen. Its quantization is not published:
+      state both in Methods.
 
   qwen3.8-max-api:
     model: qwen/qwen3.8-max-0902              # dated snapshot; avoid the undated and -prime names
