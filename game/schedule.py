@@ -34,22 +34,24 @@ class OpponentSchedule:
             raise ValueError(f"segment start rounds must strictly increase: {starts}")
 
     @classmethod
-    def from_condition(cls, condition: str, switch_after: int | None = None) -> OpponentSchedule:
+    def from_condition(cls, condition: str, switch_after: int | None = None,
+                       seed: int = 0) -> OpponentSchedule:
         """Build from a condition name: "TFT" (no switch) or "TFT_AD" (switch).
 
         For a switch condition, the second strategy plays from round switch_after + 1.
+        seed drives any opponent randomness (it derives from game_id).
         """
         names = condition.split("_")
         if len(names) == 1:
-            return cls((Segment(1, get_strategy(names[0])),))
+            return cls((Segment(1, get_strategy(names[0], seed)),))
         if len(names) == 2:
             if switch_after is None:
                 raise ValueError(f"switch condition {condition!r} needs switch_after")
             if switch_after < 1:
                 raise ValueError(f"switch_after must be >= 1, got {switch_after}")
             return cls((
-                Segment(1, get_strategy(names[0])),
-                Segment(switch_after + 1, get_strategy(names[1])),
+                Segment(1, get_strategy(names[0], seed)),
+                Segment(switch_after + 1, get_strategy(names[1], seed)),
             ))
         raise ValueError(f"bad condition name {condition!r}")
 

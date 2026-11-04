@@ -29,7 +29,7 @@ count as main data. Run each model in its own PowerShell window (set the key in 
     .venv\Scripts\python.exe -m experiments.run config/experiments/main_api.yaml --subject qwen3.8-max-api --max-trial 5 --concurrency 16
 
 After checking the pilot, run the same commands without `--max-trial 5`: finished games are
-skipped and only trials 6 to 20 are played. If the pilot shows that a setting or prompt must
+skipped and only the remaining games are played. If the pilot shows that a setting or prompt must
 change, copy `main_api.yaml` to a new name first, so that old and new games never mix.
 
 Keep both windows open and the laptop awake while these run.

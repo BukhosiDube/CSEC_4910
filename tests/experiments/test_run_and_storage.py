@@ -185,10 +185,23 @@ def test_max_trial_games_count_towards_the_full_run(tmp_path, capsys):
     args = [str(api_main), "--mock", "--subject", "deepseek-v4-pro-api", "--out", str(tmp_path),
             "--concurrency", "8"]
     assert main(args + ["--max-trial", "1"]) == 0
-    assert "10 games planned" in capsys.readouterr().out
+    assert "11 games planned" in capsys.readouterr().out
     first = {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*.summary.json")}
-    assert len(first) == 10 and all(p.name.startswith("trial_01") for p in first)
+    assert len(first) == 11 and all(p.name.startswith("trial_01") for p in first)
 
     assert main(args + ["--max-trial", "2"]) == 0
-    assert "done: completed 10, skipped 10" in capsys.readouterr().out
+    assert "done: completed 11, skipped 11" in capsys.readouterr().out
     assert all(p.stat().st_mtime_ns == t for p, t in first.items())       # untouched
+
+
+def test_rnd_games_use_their_own_seed(tmp_path):
+    """Two trials of RND must face different coin flips, and a replay the same ones."""
+    specs = [s for s in load_plan(MAIN.with_name("main_api.yaml")) if s.condition == "RND"
+             and s.model == "deepseek-v4-pro-api"][:2]
+
+    def opponent_moves(spec, root):
+        run_one(spec, MockBackend(copier), root)
+        return [r["opponent_move"] for r in read_jsonl(paths_for(spec, root).rounds)]
+    first, second = opponent_moves(specs[0], tmp_path / "a"), opponent_moves(specs[1], tmp_path / "a")
+    assert first != second and {"COOPERATE", "DEFECT"} == set(first)
+    assert first == opponent_moves(specs[0], tmp_path / "b")

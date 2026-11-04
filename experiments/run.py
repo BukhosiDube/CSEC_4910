@@ -76,7 +76,8 @@ def run_one(spec: GameSpec, backend: Backend, out_root: Path, version: str | Non
 
     prompts = load_prompts(spec.prompt_version)
     setup = GameSetup(
-        schedule=OpponentSchedule.from_condition(spec.condition, switch_after=spec.switch_after),
+        schedule=OpponentSchedule.from_condition(spec.condition, switch_after=spec.switch_after,
+                                                 seed=spec.seed),
         prompts=prompts,
         num_rounds=spec.num_rounds,
         payoffs=PayoffMatrix(*spec.payoffs),

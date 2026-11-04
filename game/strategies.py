@@ -7,6 +7,7 @@ the schedule controls which history a strategy sees.
 
 from __future__ import annotations
 
+import random
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
@@ -15,6 +16,9 @@ from .types import Move
 
 class Strategy(ABC):
     name: str
+
+    def __init__(self, seed: int = 0):
+        self.seed = seed   # only strategies with randomness use it
 
     @abstractmethod
     def next_move(self, my_history: Sequence[Move], their_history: Sequence[Move]) -> Move:
@@ -58,13 +62,27 @@ class GrimTrigger(Strategy):
         return Move.DEFECT if Move.DEFECT in their_history else Move.COOPERATE
 
 
+class RandomMove(Strategy):
+    """Cooperate or defect with equal probability, ignoring what anyone played.
+
+    Each round's coin comes from the seed and the round's position, so there is still
+    no state between calls and the same seed always gives the same moves.
+    """
+
+    name = "RND"
+
+    def next_move(self, my_history, their_history):
+        coin = random.Random(f"{self.seed}:{len(my_history)}").random()
+        return Move.COOPERATE if coin < 0.5 else Move.DEFECT
+
+
 STRATEGIES: dict[str, type[Strategy]] = {
-    cls.name: cls for cls in (AlwaysCooperate, AlwaysDefect, TitForTat, GrimTrigger)
+    cls.name: cls for cls in (AlwaysCooperate, AlwaysDefect, TitForTat, GrimTrigger, RandomMove)
 }
 
 
-def get_strategy(name: str) -> Strategy:
+def get_strategy(name: str, seed: int = 0) -> Strategy:
     try:
-        return STRATEGIES[name]()
+        return STRATEGIES[name](seed)
     except KeyError:
         raise ValueError(f"unknown strategy {name!r}; known: {sorted(STRATEGIES)}") from None

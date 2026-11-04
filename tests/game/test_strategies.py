@@ -7,7 +7,7 @@ C, D = Move.COOPERATE, Move.DEFECT
 
 
 def test_registry_names():
-    assert set(STRATEGIES) == {"AC", "AD", "TFT", "GRIM"}
+    assert set(STRATEGIES) == {"AC", "AD", "TFT", "GRIM", "RND"}
     for name in STRATEGIES:
         assert get_strategy(name).name == name
 
@@ -42,3 +42,13 @@ def test_grim_cooperates_until_first_defection_then_defects_forever():
     assert grim.next_move([C, C], [C, D]) is D
     # Forgiveness never happens, even after long cooperation by the other player.
     assert grim.next_move([C, C] + [D] * 10, [C, D] + [C] * 10) is D
+
+
+def test_rnd_is_a_fair_reproducible_coin_that_ignores_the_game():
+    def moves(seed, theirs):
+        return [get_strategy("RND", seed).next_move([C] * i, [theirs] * i) for i in range(50)]
+    assert moves(1, C) == moves(1, C)              # same seed, same moves
+    assert moves(1, C) == moves(1, D)              # the subject's moves don't matter
+    assert moves(1, C) != moves(2, C)              # another game, other moves
+    flips = [m for seed in range(200) for m in moves(seed, C)]
+    assert 0.47 < flips.count(C) / len(flips) < 0.53
