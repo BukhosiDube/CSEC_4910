@@ -164,3 +164,16 @@ def test_out_of_credits_stops_the_run_and_the_game_replays(tmp_path, monkeypatch
     assert main([str(PILOT), "--mock", "--subject", "deepseek-v4-pro", "--limit", "20",
                  "--concurrency", "4", "--out", str(tmp_path)]) == 0
     assert len(list(tmp_path.rglob("*.summary.json"))) == 20
+
+
+def test_game_that_failed_before_any_reply_leaves_no_incomplete_folder(tmp_path):
+    from llm.base import BackendError
+
+    def no_route(messages, sampling, i):
+        raise BackendError("HTTP 404: no endpoints")
+    with pytest.raises(BackendError):
+        run_one(SWITCH_SPEC, MockBackend(no_route), tmp_path)
+    assert run_one(SWITCH_SPEC, MockBackend(copier), tmp_path) == "completed"
+    paths = paths_for(SWITCH_SPEC, tmp_path)
+    assert not (paths.directory / "incomplete").exists()
+    assert paths.summary.exists()

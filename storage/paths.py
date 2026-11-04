@@ -55,8 +55,17 @@ def completed_game_id(paths: GamePaths) -> str | None:
 
 
 def quarantine_incomplete(paths: GamePaths) -> list[Path]:
-    """Move leftover files of an unfinished game into incomplete/<stem>_<UTC time>/."""
-    files = paths.partial_files()
+    """Move leftover files of an unfinished game into incomplete/<stem>_<UTC time>/.
+
+    Empty files are deleted instead: a game that stopped before its first reply has
+    nothing to audit, and an empty incomplete/ folder only looks like lost data.
+    """
+    files = []
+    for f in paths.partial_files():
+        if f.stat().st_size:
+            files.append(f)
+        else:
+            f.unlink()
     if not files:
         return []
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
