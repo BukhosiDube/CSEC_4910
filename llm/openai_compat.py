@@ -1,4 +1,4 @@
-"""One backend for every OpenAI-compatible server (vLLM, DeepSeek, Alibaba, Z.ai).
+"""One backend for every OpenAI-compatible server (vLLM, OpenRouter, DeepSeek, Alibaba, Z.ai).
 
 Transport-level retries only: rate limits (429), server errors (5xx) and network
 failures are retried with exponential backoff. A reply that arrives but has no
@@ -7,6 +7,7 @@ valid move is NOT handled here — that's the harness's re-ask policy.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import random
@@ -89,13 +90,16 @@ class OpenAICompatBackend(Backend):
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout_s) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
-                return self._to_completion(payload, data, attempt, time.monotonic() - start)
+                error, retry_after = _error_in_body(self.name, data), None
+                if error is None:
+                    return self._to_completion(payload, data, attempt, time.monotonic() - start)
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "replace")[:2000]
                 if e.code not in RETRYABLE_STATUS:
                     raise BackendError(f"{self.name}: HTTP {e.code}: {detail}") from e
                 error, retry_after = f"HTTP {e.code}: {detail}", _retry_after(e)
-            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            except (urllib.error.URLError, http.client.HTTPException, socket.timeout, TimeoutError,
+                    ConnectionError, ValueError) as e:   # ValueError: a reply cut off mid-JSON
                 error, retry_after = f"{type(e).__name__}: {e}", None
             if attempt < self.max_attempts:
                 self._sleep(self._backoff(attempt, retry_after))
@@ -127,8 +131,24 @@ class OpenAICompatBackend(Backend):
             response=data,
             attempts=attempts,
             latency_s=latency,
+            provider=data.get("provider"),
             extra={k: data[k] for k in ("system_fingerprint", "id") if k in data},
         )
+
+
+def _error_in_body(name: str, data: Any) -> str | None:
+    """Routers can answer HTTP 200 and report the failure in the JSON instead. Returns the
+    error text to retry on, or raises for errors that retrying cannot fix."""
+    if not isinstance(data, dict):
+        return None
+    choices = data.get("choices") or [{}]
+    error = data.get("error") or (choices[0].get("error") if isinstance(choices[0], dict) else None)
+    if not error:
+        return None
+    code = error.get("code") if isinstance(error, dict) else None
+    if isinstance(code, int) and 400 <= code < 500 and code not in RETRYABLE_STATUS:
+        raise BackendError(f"{name}: error {code} in response: {str(error)[:2000]}")
+    return f"error in response: {str(error)[:2000]}"
 
 
 def _retry_after(e: urllib.error.HTTPError) -> float | None:

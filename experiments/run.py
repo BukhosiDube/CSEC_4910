@@ -23,7 +23,7 @@ from agents.llm_agent import LLMAgent
 from game.payoffs import PayoffMatrix
 from game.schedule import OpponentSchedule
 from harness.runner import GameRunner, GameSetup
-from llm.base import Backend, Sampling
+from llm.base import Backend, BackendError, Sampling
 from llm.mock import MockBackend
 from llm.registry import PROJECT_ROOT, build_backend
 from prompting.templates import load_prompts
@@ -124,12 +124,23 @@ def main(argv: list[str] | None = None) -> int:
 
     counts: dict[str, int] = {}
     lock = threading.Lock()
+    stop = threading.Event()
+
+    def play(spec: GameSpec) -> str:
+        return "not_started" if stop.is_set() else run_one(spec, backends[spec.model], args.out, version)
+
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
-        futures = {pool.submit(run_one, s, backends[s.model], args.out, version): s for s in specs}
+        futures = {pool.submit(play, s): s for s in specs}
         for done, fut in enumerate(as_completed(futures), 1):
             s = futures[fut]
             try:
                 status = fut.result()
+            except BackendError as e:
+                # Out of credits, bad key, provider down: unfinished games stay unfinished and
+                # replay on the next run, so stop rather than start games that can only fail.
+                status = "interrupted"
+                stop.set()
+                print(f"backend failed, stopping: {e}", flush=True)
             except Exception:
                 status = "error"
                 traceback.print_exc()
@@ -139,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
                   flush=True)
 
     print("done:", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
-    return 1 if counts.get("error") else 0
+    return 1 if counts.keys() & {"error", "interrupted", "not_started"} else 0
 
 
 if __name__ == "__main__":

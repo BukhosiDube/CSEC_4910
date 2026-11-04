@@ -75,3 +75,13 @@ def write_cfg(tmp_path, **override):
 def test_bad_plans_rejected(tmp_path, override, error):
     with pytest.raises(ValueError, match=error):
         load_plan(write_cfg(tmp_path, **override))
+
+
+@pytest.mark.parametrize("name, per_model", [("smoke_api", 1), ("pilot_api", 50), ("main_api", 200)])
+def test_api_plans(name, per_model):
+    specs = load_plan(CONFIG / f"{name}.yaml")
+    assert {s.prompt_version for s in specs} == {"v2"}
+    for model in ("deepseek-v4-pro-api", "qwen3.8-max-api"):
+        assert sum(s.model == model for s in specs) == per_model
+    assert len({s.game_id for s in specs}) == len(specs)
+    assert specs[0].max_tokens == 32768 and specs[0].temperature == 1.0

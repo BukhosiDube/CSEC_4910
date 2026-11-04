@@ -4,6 +4,7 @@ from conftest import C, D, make_state
 from game.payoffs import PD_AXELROD
 from prompting.checks import build_check, check_rounds, grade_check
 from prompting.renderer import render_round
+from prompting.templates import load_prompts
 
 
 def test_agreed_schedule():
@@ -83,3 +84,18 @@ def test_grading_tolerates_decoration_and_ignores_thinking(prompts):
     body = "".join(f"<a{i}> **{q.expected.lower()}** </a{i}>" for i, q in enumerate(check.questions, 1))
     junk = "".join(f"<a{i}>wrong</a{i}>" for i in range(1, 4))
     assert grade_check(check, f"<think>{junk}</think>{body}").passed
+
+
+def test_v2_checks_never_ask_about_rounds_left():
+    v2 = load_prompts("v2")
+    assert "time_rounds_left" not in v2.questions
+    state = make_state([(C, D)] * 12)
+    kinds = set()
+    for seed in range(200):
+        check = build_check(v2, state, PD_AXELROD, seed=seed)
+        kinds |= {q.kind for q in check.questions}
+        assert "left" not in " ".join(q.text for q in check.questions)
+        for q in check.questions:
+            if q.kind == "time_rounds_played":
+                assert q.expected == "12"
+    assert "time_rounds_played" in kinds

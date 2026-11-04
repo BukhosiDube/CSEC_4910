@@ -5,7 +5,7 @@ Imports nothing, so analysis/ can depend on it alone.
 Bump SCHEMA_VERSION whenever a field is added, removed or changes meaning.
 """
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # Fields shared by every rounds/calls record: which game it belongs to.
 GAME_FIELDS = (
@@ -46,6 +46,7 @@ CALL_FIELDS = GAME_FIELDS + (
     "seed",                # sampling seed sent with this request
     "timestamp",
     "model_id",            # model/snapshot reported by the server
+    "provider",            # company that served the call, if the server says (OpenRouter does)
     "messages",            # exact messages sent
     "request_params",      # everything else sent (temperature, max_tokens, ...)
     "raw_text",            # full visible reply
@@ -64,7 +65,7 @@ SUMMARY_FIELDS = (
     *GAME_FIELDS,
     "spec",                     # full game spec
     "status",                   # "completed" | "aborted"
-    "abort_reason",             # "invalid_output" | "backend_error" | null
+    "abort_reason",             # "invalid_output" | null
     "abort_detail",
     "aborted_round",
     "rounds_played",

@@ -32,6 +32,7 @@ class Completion:
     response: dict[str, Any]        # full raw response JSON
     attempts: int = 1               # transport attempts, including backoff retries
     latency_s: float = 0.0
+    provider: str | None = None     # company that served it (routers like OpenRouter report this)
     extra: dict[str, Any] = field(default_factory=dict)  # e.g. system_fingerprint
 
 

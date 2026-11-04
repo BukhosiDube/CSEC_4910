@@ -78,7 +78,7 @@ class Recorder:
         record = {
             **self.game,
             "kind": e.kind, "round_number": e.round_number, "attempt": e.attempt, "seed": e.seed,
-            "timestamp": self.clock(), "model_id": e.model_id, "messages": e.messages,
+            "timestamp": self.clock(), "model_id": e.model_id, "provider": e.provider, "messages": e.messages,
             "request_params": {k: v for k, v in e.request.items() if k != "messages"},
             "raw_text": e.raw_text, "thinking_text": e.thinking, "finish_reason": e.finish_reason,
             "usage": e.usage, "transport_attempts": e.transport_attempts, "latency_s": e.latency_s,

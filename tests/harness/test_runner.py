@@ -176,14 +176,18 @@ def test_max_retries_configurable(max_retries, expected_calls):
     assert result.end.aborted_round == 1 and len(backend.calls) == expected_calls
 
 
-def test_backend_failure_aborts_game():
+def test_backend_failure_is_an_interruption_not_an_abort():
+    """Out of credits or a server outage says nothing about the model: no game-end event,
+    so no summary is written and the next run replays the game from round 1."""
     def broken(messages, sampling, i):
         if round_of(messages) == 3:
-            raise BackendError("server unreachable")
+            raise BackendError("out of credits")
         return tft_llm(messages, sampling, i)
-    result, _ = run(setup(check_rounds=()), LLMAgent(MockBackend(broken), PROMPTS))
-    assert (result.end.abort_reason, result.end.aborted_round) == ("backend_error", 3)
-    assert "unreachable" in result.end.abort_detail
+    events = []
+    runner = GameRunner(setup(check_rounds=()), LLMAgent(MockBackend(broken), PROMPTS), events.append)
+    with pytest.raises(BackendError):
+        runner.run()
+    assert not any(isinstance(e, GameEndEvent) for e in events)
 
 
 # --- determinism -----------------------------------------------------------------

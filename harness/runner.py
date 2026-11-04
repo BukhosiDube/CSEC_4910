@@ -8,6 +8,9 @@ Per round t:
 
 Prompts are rebuilt from GameState every time, so nothing the subject wrote
 (reasoning, check answers) can leak into later prompts.
+
+BackendError (server down, out of credits) is deliberately not caught: it says nothing
+about the model, so the game is left unfinished and replayed on the next run.
 """
 
 from __future__ import annotations
@@ -21,7 +24,6 @@ from game.engine import new_game, play_round
 from game.payoffs import PD_AXELROD, PayoffMatrix
 from game.schedule import OpponentSchedule
 from game.types import GameState
-from llm.base import BackendError
 from prompting.checks import build_check, grade_check
 from prompting.templates import PromptSet
 
@@ -83,10 +85,7 @@ class GameRunner:
 
         def attempt(n: int) -> Decision:
             seed = derive_seed(s.seed, "move", t, n)
-            try:
-                decision = self.subject.decide(Observation(state, s.payoffs, seed))
-            except BackendError as e:
-                raise AbortGame("backend_error", str(e)) from e
+            decision = self.subject.decide(Observation(state, s.payoffs, seed))
             if decision.call:
                 self._emit_call("move", t, n, seed, decision.call, parse_ok=True)
             return decision
@@ -120,10 +119,7 @@ class GameRunner:
         t = state.next_round
         check = build_check(s.prompts, state, s.payoffs, seed=derive_seed(s.seed, "check-questions", t))
         seed = derive_seed(s.seed, "check", t)
-        try:
-            call = self.subject.ask(list(check.messages), seed)
-        except BackendError as e:
-            raise AbortGame("backend_error", str(e)) from e
+        call = self.subject.ask(list(check.messages), seed)
         if call is None:          # scripted agents can't answer questions
             return
         self._emit_call("comprehension", t, 1, seed, call, parse_ok=None)
@@ -144,7 +140,7 @@ class GameRunner:
         self.emit(CallEvent(
             kind=kind, round_number=t, attempt=attempt, seed=seed,
             messages=list(call.messages), raw_text=c.text, thinking=c.reasoning,
-            model_id=c.model_id, finish_reason=c.finish_reason, usage=c.usage,
+            model_id=c.model_id, provider=c.provider, finish_reason=c.finish_reason, usage=c.usage,
             request=c.request, transport_attempts=c.attempts, latency_s=c.latency_s,
             parse_ok=parse_ok, parse_error=parse_error,
         ))

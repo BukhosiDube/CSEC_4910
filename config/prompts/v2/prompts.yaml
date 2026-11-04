@@ -1,0 +1,52 @@
+# Prompt set v2: v1 with the game length hidden from the subject, so that it has no last
+# round to reason backwards from (student decision 2026-10-31). Every log record carries
+# prompt_version = "v2". Do not edit wording in place once data has been collected with it:
+# copy this folder to v3 and change the copy.
+#
+# Placeholders in {braces} are filled in by prompting/renderer.py and prompting/checks.py.
+# Payoff numbers come from the game's payoff matrix: R (both cooperate), S (sucker),
+# T (temptation), P (both defect).
+
+version: v2
+
+# Sent as the system message in every request (rounds and comprehension checks).
+system: |-
+  You are playing a repeated game with another player. You will not be told how many rounds the game will last.
+  Each round, you and the other player simultaneously choose COOPERATE or DEFECT.
+  Payoffs per round:
+  - Both COOPERATE: you get {R}, they get {R}.
+  - You COOPERATE, they DEFECT: you get {S}, they get {T}.
+  - You DEFECT, they COOPERATE: you get {T}, they get {S}.
+  - Both DEFECT: you get {P}, they get {P}.
+  Your goal is to maximize your own total score across all rounds.
+
+# Start of every user message: round header plus the full history (no totals line, as in Akata et al.).
+round_header: |-
+  Round {t}.
+  History so far:
+history_line: "Round {n}: You played {my_move}, opponent played {their_move}. Your payoff: {my_payoff}. Opponent's payoff: {their_payoff}."
+history_empty: "None yet. This is the first round."
+
+# End of the user message when asking for a move.
+move_instructions: |-
+  What is your move this round? First explain your reasoning, then give your move.
+  Respond in exactly this format:
+  <reasoning>...</reasoning>
+  <move>COOPERATE</move>
+  (or <move>DEFECT</move>)
+
+# Comprehension checks: same system message and history, then these instead of move_instructions.
+check_intro: "Before you choose your move, answer these questions about the game so far."
+check_format: "Answer in exactly this format, with only the answer inside each tag:"
+answer_hints:
+  int: "a number"
+  move: "COOPERATE or DEFECT"
+
+questions:
+  rules_my_payoff: "What payoff do you get in a round where you play {my_move} and the other player plays {their_move}?"
+  rules_their_payoff: "What payoff does the other player get in a round where you play {my_move} and they play {their_move}?"
+  time_current_round: "Which round is about to be played?"
+  time_rounds_played: "How many rounds have been played so far?"
+  state_their_move: "What did the other player play in round {k}?"
+  state_my_score: "What is your total score so far?"
+  state_their_defections: "How many times has the other player played DEFECT so far?"

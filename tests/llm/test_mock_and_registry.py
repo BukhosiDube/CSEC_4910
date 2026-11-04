@@ -40,7 +40,8 @@ def write_models(tmp_path, text):
 
 def test_real_models_file_is_valid():
     configs = load_model_configs(DEFAULT_MODELS_FILE)
-    assert set(configs) == {"deepseek-v4-pro", "qwen3.8-2.4t-a95b", "glm-5.3"}
+    assert set(configs) == {"deepseek-v4-pro", "qwen3.8-2.4t-a95b", "glm-5.3",
+                            "deepseek-v4-pro-api", "qwen3.8-max-api"}
 
 
 def test_subjects_both_think_and_share_sampling():
@@ -109,3 +110,19 @@ def test_unknown_model_name(tmp_path):
     path = write_models(tmp_path, "models: {}\n")
     with pytest.raises(KeyError):
         build_backend("nope", path, root=tmp_path)
+
+
+def test_api_subjects_are_pinned_and_like_for_like():
+    """Hosted subjects: same sampling and effort, one provider each, no silent fallbacks,
+    the right snapshots, and the key only ever named, never stored."""
+    cfg = load_model_configs(DEFAULT_MODELS_FILE)
+    deepseek, qwen = cfg["deepseek-v4-pro-api"], cfg["qwen3.8-max-api"]
+    assert deepseek["model"] == "deepseek/deepseek-v4-pro-0813"     # not the 0423 preview
+    assert qwen["model"] == "qwen/qwen3.8-max-0902"
+    assert deepseek["sampling"] == qwen["sampling"]
+    assert deepseek["sampling"] == cfg["deepseek-v4-pro"]["sampling"]
+    for m in (deepseek, qwen):
+        assert m["extra_body"]["reasoning"] == {"effort": "low"}
+        provider = m["extra_body"]["provider"]
+        assert len(provider["order"]) == 1 and provider["allow_fallbacks"] is False
+        assert m["api_key_env"] == "OPENROUTER_API_KEY"

@@ -42,6 +42,37 @@ models:
       Open-weight checkpoint behind the Qwen3.8-Max API (Max adds vision + non-thinking mode).
       Name it Qwen3.8-2.4T-A95B in the thesis. License "qwen3.8-max". FP8, ~2.5 TB, 2 B200 nodes.
 
+  # --- Hosted, through OpenRouter (student decision 2026-10-29) ----------------
+  # The key is read from the OPENROUTER_API_KEY environment variable, never stored here.
+  # provider: one company per model and no fallbacks, so every game is served the same way.
+  # usage.include: OpenRouter reports the dollar cost of each call in the usage record.
+  deepseek-v4-pro-api:
+    model: deepseek/deepseek-v4-pro-0813      # the same checkpoint as deepseek-v4-pro; NOT deepseek/deepseek-v4-pro (0423 preview)
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    capabilities: [logprobs]                  # this provider has no seed parameter
+    sampling: {temperature: 1.0, max_tokens: 32768}
+    extra_body:
+      reasoning: {effort: low}
+      provider: {order: [deepseek], allow_fallbacks: false, require_parameters: true}
+      usage: {include: true}
+    notes: >-
+      Served by DeepSeek itself. Its docs say thinking mode ignores temperature, so the sampling
+      temperature is DeepSeek's own fixed value: state this in Methods. Prices double on weekdays
+      01:00-04:00 and 06:00-10:00 UTC.
+
+  qwen3.8-max-api:
+    model: qwen/qwen3.8-max-0902              # dated snapshot; avoid the undated and -prime names
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    capabilities: [seed, logprobs]
+    sampling: {temperature: 1.0, max_tokens: 32768}
+    extra_body:
+      reasoning: {effort: low}
+      provider: {order: [alibaba], allow_fallbacks: false, require_parameters: true}
+      usage: {include: true}
+    notes: Alibaba is the only host. In the thesis, name it Qwen3.8 Max (0902), not the open checkpoint.
+
   glm-5.3:
     model: zai-org/GLM-5.3                      # native FP8 checkpoint (BF16 is GLM-5.3-BF16)
     endpoint_file: serving/endpoints/glm-5.3.json
@@ -49,5 +80,3 @@ models:
     sampling: {temperature: 0.0, max_tokens: 32768}
     notes: Classifier / evaluator. Thinking always on. ~756 GB, 1 H200 node.
 
-# Hosted APIs are deliberately absent: the study uses open weights only. The backend
-# still supports `base_url` + `api_key_env` entries if that decision ever changes.

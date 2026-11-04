@@ -170,3 +170,22 @@ def test_malformed_response(server):
     server.queue(body={"unexpected": True})
     with pytest.raises(BackendError, match="malformed"):
         make_backend(server).complete(MESSAGES)
+
+
+def test_provider_is_recorded(server):
+    server.queue(body={**ok_body(), "provider": "DeepSeek"})
+    assert make_backend(server).complete(MESSAGES).provider == "DeepSeek"
+
+
+def test_error_inside_a_200_response_is_retried(server):
+    server.queue(body={"error": {"code": 502, "message": "upstream failed"}})
+    server.queue(body={"choices": [{"error": {"code": 503, "message": "overloaded"}}]})
+    server.queue(body=ok_body())
+    backend = make_backend(server, max_attempts=3)
+    assert backend.complete(MESSAGES).attempts == 3
+
+
+def test_out_of_credits_inside_a_200_response_fails_at_once(server):
+    server.queue(body={"error": {"code": 402, "message": "insufficient credits"}})
+    with pytest.raises(BackendError, match="402"):
+        make_backend(server, max_attempts=3).complete(MESSAGES)

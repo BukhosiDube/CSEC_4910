@@ -18,6 +18,7 @@ class CallEvent:
     raw_text: str
     thinking: str | None
     model_id: str | None
+    provider: str | None
     finish_reason: str | None
     usage: dict[str, Any] | None
     request: dict[str, Any]
@@ -55,7 +56,7 @@ class RoundEvent:
 @dataclass(frozen=True)
 class GameEndEvent:
     status: str                    # "completed" | "aborted"
-    abort_reason: str | None       # "invalid_output" | "backend_error" | None
+    abort_reason: str | None       # "invalid_output" | None
     abort_detail: str | None
     aborted_round: int | None
     rounds_played: int

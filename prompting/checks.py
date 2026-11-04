@@ -77,7 +77,9 @@ def _time_question(prompts, state, payoffs, rng) -> Question:
     t = state.next_round
     if rng.random() < 0.5:
         return _ask(prompts, "time_current_round", "int", t)
-    return _ask(prompts, "time_rounds_left", "int", state.num_rounds - t)
+    if "time_rounds_left" in prompts.questions:      # v1 only: v2 hides the game length
+        return _ask(prompts, "time_rounds_left", "int", state.num_rounds - t)
+    return _ask(prompts, "time_rounds_played", "int", t - 1)
 
 
 def _state_question(prompts, state, payoffs, rng) -> Question:

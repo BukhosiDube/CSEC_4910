@@ -1,3 +1,4 @@
+import pytest
 from conftest import C, D, make_state
 
 from game.payoffs import PD_AXELROD
@@ -56,3 +57,13 @@ def test_system_message_identical_every_round(prompts):
     a = render_round(prompts, make_state([]), PD_AXELROD)[0]
     b = render_round(prompts, make_state([(D, D)] * 30), PD_AXELROD)[0]
     assert a == b
+
+
+@pytest.mark.parametrize("round_played", [0, 11, 24, 48])
+def test_v2_never_reveals_the_game_length(round_played):
+    v2 = load_prompts("v2")
+    state = make_state([(C, D)] * round_played, num_rounds=50)
+    text = "\n".join(m["content"] for m in render_round(v2, state, PD_AXELROD))
+    assert f"Round {round_played + 1}." in text
+    assert " of 50" not in text and "50 rounds" not in text
+    assert "will not be told how many rounds" in text

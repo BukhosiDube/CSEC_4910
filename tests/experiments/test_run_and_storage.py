@@ -144,3 +144,23 @@ def test_cli_mock_run_end_to_end(tmp_path, capsys):
     # Second run: everything is skipped.
     assert main([str(PILOT), "--mock", "--out", str(tmp_path)]) == 0
     assert "done: skipped 100" in capsys.readouterr().out
+
+
+def test_out_of_credits_stops_the_run_and_the_game_replays(tmp_path, monkeypatch, capsys):
+    """A backend failure must not write a summary: the games stay unfinished and replay."""
+    from experiments import run as run_module
+    from llm.base import BackendError
+
+    def no_credits(messages, sampling, i):
+        raise BackendError("HTTP 402: insufficient credits")
+    monkeypatch.setattr(run_module, "dry_run_responder", no_credits)
+    assert main([str(PILOT), "--mock", "--subject", "deepseek-v4-pro", "--limit", "20",
+                 "--concurrency", "1", "--out", str(tmp_path)]) == 1
+    out = capsys.readouterr().out
+    assert "backend failed, stopping" in out and "not_started" in out
+    assert not list(tmp_path.rglob("*.summary.json"))
+
+    monkeypatch.undo()
+    assert main([str(PILOT), "--mock", "--subject", "deepseek-v4-pro", "--limit", "20",
+                 "--concurrency", "4", "--out", str(tmp_path)]) == 0
+    assert len(list(tmp_path.rglob("*.summary.json"))) == 20
