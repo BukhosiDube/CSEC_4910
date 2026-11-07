@@ -134,7 +134,9 @@ def main(argv: list[str] | None = None) -> int:
     stop = threading.Event()
 
     def play(spec: GameSpec) -> str:
-        return "not_started" if stop.is_set() else run_one(spec, backends[spec.model], args.out, version)
+        if stop.is_set():   # still report finished games as skipped, so the totals add up
+            return "skipped" if completed_game_id(paths_for(spec, args.out)) else "not_started"
+        return run_one(spec, backends[spec.model], args.out, version)
 
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
         futures = {pool.submit(play, s): s for s in specs}
