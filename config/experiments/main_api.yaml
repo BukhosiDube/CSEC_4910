@@ -1,6 +1,7 @@
-# Main experiment on the hosted APIs: 2 subjects x 11 conditions x 20 trials = 440 games.
-# The design PDF's 10 conditions plus RND (added 2026-11-04 after the pilot), whose varying moves
-# separate copying the last move from weighing recent history.
+# Main experiment on the hosted APIs: 2 subjects x 14 conditions x 20 trials = 560 games.
+# The design PDF's 10 conditions plus random opponents that cooperate 50% (RND), 25%, 75% and 90%
+# of the time, added after the pilot: their varying moves separate copying the last move from
+# weighing recent history, and the rates show how play depends on the opponent's cooperation.
 # Changing any setting changes every game_id: copy the config under a new name instead. Adding a
 # condition is the one safe edit: existing games keep their game_ids (test-enforced).
 
@@ -18,5 +19,5 @@ sampling:
 subjects: [deepseek-v4-pro-api, qwen3.8-max-api]
 trials: 20
 phases:
-  phase0: [AC, AD, TFT, GRIM, RND]
+  phase0: [AC, AD, TFT, GRIM, RND, RND25, RND75, RND90]
   phase1: [TFT_AD, AD_TFT, TFT_GRIM, GRIM_TFT, AD_GRIM, GRIM_AD]

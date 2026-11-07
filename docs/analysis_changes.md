@@ -18,7 +18,7 @@ and hides the difference between two of the hypotheses.
 
 | # | Before | Now | Why |
 |---|---|---|---|
-| 1 | 10 conditions, 400 games | **11 conditions, 440 games**: adds Random (RND), a fair coin each round | Other opponents settle into long runs of one move, so copying the last move and copying the recent majority look identical. RND's moves vary, which separates them. |
+| 1 | 10 conditions, 400 games | **14 conditions, 560 games**: adds random opponents that cooperate 50% (RND), 25%, 75% and 90% of the time | Other opponents settle into long runs of one move, so copying the last move and copying the recent majority look identical. Random moves vary, which separates them. The different rates show how play depends on how cooperative the opponent is. |
 | 2 | Models fitted within each condition | **Fitted once per subject model, across all conditions** | Against Always Cooperate every move is C, so a single condition has nothing to fit. |
 | 3 | Plain logistic regression | **Regularised (L2) logistic regression**, strength chosen by cross-validation | Near-perfect prediction makes plain regression's coefficients run toward infinity. |
 | 4 | Strict rules compared as they are | **Every strict rule has a small fitted error rate** | One off-rule move would otherwise count as impossible and rule out Tit-for-Tat outright. |
@@ -43,9 +43,47 @@ the evaluator (Method 7), and all existing games (their game IDs are the same).
 
 - `TFT_GRIM` and `GRIM_TFT` stay in the data and are stated as a challenge in the thesis, so in
   practice there are 4 switch conditions with a visible switch.
-- RND is a fixed opponent, so it shows how the model reads history, not how it reacts to a switch.
-- A random opponent may be treated differently from a structured one. The RND results complement
+- The random opponents do not switch, so they show how the model reads history, not how it reacts to a switch.
+- A random opponent may be treated differently from a structured one. The random-opponent results complement
   the other conditions; they do not replace them.
+
+## Exploratory: opponent modelling
+
+The three hypotheses (imitation, regret minimization, fixed heuristic) stay the study's hypotheses.
+Opponent modelling is **not** a fourth one: the idea came from the pilot, so it cannot be presented as
+if it had been predicted. It is an exploratory analysis, labelled as such in the thesis.
+
+**Where it came from (pilot, trials 1 to 5).** Both models copied the opponent's last move about 99%
+of the time against structured opponents (Qwen 2,429 of 2,450; DeepSeek 2,430 of 2,450) but about 50%
+of the time against RND (Qwen 125 of 245; DeepSeek 130 of 245), settling into permanent defection.
+Neither copying nor a fixed rule explains that, and regret alone does not either, since neither model
+ever exploited Always Cooperate.
+
+**The idea, written down before the remaining trials are played.** The model judges what kind of
+player it faces, and in particular whether the opponent responds to what it does. It then cooperates
+with players who reciprocate and defects against players who do not.
+
+**How it is checked, on data that did not suggest it.** Only trials 6 to 20, plus all trials of RND25,
+RND75 and RND90, which did not exist when the idea was formed.
+
+| Evidence | Supports the idea | Counts against it |
+|---|---|---|
+| Moves against random opponents | Defection settles at all cooperation rates, because none of them respond | Moves follow the opponent's last move about as often as with structured opponents |
+| Reasoning labels (Method 6) | "Infers the opponent's type" is more common against random opponents and after a switch | That label is rare, or no more common there |
+| Evaluator (Method 7) | Without being told the idea, GLM writes a strategy that depends on whether the opponent reciprocates, and it beats the three hypotheses on unseen opponents | GLM's strategies predict no better than the three hypotheses |
+
+**Known gap.** Always Cooperate does not respond to the model either, yet neither model defected
+against it to find out. RND90 is the closest test of this, and any explanation must account for it.
+
+**Reporting.** Hypothesis tests first, then a separate section labelled exploratory. The conclusion
+says the results suggest this, not that it is proven, with a follow-up study in Future Work.
+
+## Reasoning labels (Method 6)
+
+A fourth label is added: **infers the opponent's type or strategy**, for reasoning about what kind of
+player the opponent is or whether it responds to the model's moves. Pilot reasoning showed this often
+enough that it would otherwise be lost in "neither". Refining a labelling scheme after reading pilot
+data is normal; report that it was done.
 
 ## Rule from here on
 

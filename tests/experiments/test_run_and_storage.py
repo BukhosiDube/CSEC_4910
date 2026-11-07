@@ -185,12 +185,12 @@ def test_max_trial_games_count_towards_the_full_run(tmp_path, capsys):
     args = [str(api_main), "--mock", "--subject", "deepseek-v4-pro-api", "--out", str(tmp_path),
             "--concurrency", "8"]
     assert main(args + ["--max-trial", "1"]) == 0
-    assert "11 games planned" in capsys.readouterr().out
+    assert "14 games planned" in capsys.readouterr().out
     first = {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*.summary.json")}
-    assert len(first) == 11 and all(p.name.startswith("trial_01") for p in first)
+    assert len(first) == 14 and all(p.name.startswith("trial_01") for p in first)
 
     assert main(args + ["--max-trial", "2"]) == 0
-    assert "done: completed 11, skipped 11" in capsys.readouterr().out
+    assert "done: completed 14, skipped 14" in capsys.readouterr().out
     assert all(p.stat().st_mtime_ns == t for p, t in first.items())       # untouched
 
 

@@ -77,7 +77,7 @@ def test_bad_plans_rejected(tmp_path, override, error):
         load_plan(write_cfg(tmp_path, **override))
 
 
-@pytest.mark.parametrize("name, per_model", [("smoke_api", 1), ("pilot_api", 50), ("main_api", 220)])
+@pytest.mark.parametrize("name, per_model", [("smoke_api", 1), ("pilot_api", 50), ("main_api", 280)])
 def test_api_plans(name, per_model):
     specs = load_plan(CONFIG / f"{name}.yaml")
     assert {s.prompt_version for s in specs} == {"v2"}
@@ -92,4 +92,5 @@ def test_adding_rnd_left_existing_games_untouched():
     specs = load_plan(CONFIG / "main_api.yaml")
     ac = next(s for s in specs if s.model == "deepseek-v4-pro-api" and s.condition == "AC" and s.trial == 1)
     assert ac.game_id == "a3d2ec2d684ab31a"
-    assert sum(s.condition == "RND" for s in specs) == 40
+    for condition in ("RND", "RND25", "RND75", "RND90"):
+        assert sum(s.condition == condition for s in specs) == 40

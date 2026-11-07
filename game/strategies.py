@@ -63,21 +63,38 @@ class GrimTrigger(Strategy):
 
 
 class RandomMove(Strategy):
-    """Cooperate or defect with equal probability, ignoring what anyone played.
+    """Cooperate with a fixed probability, ignoring what anyone played.
 
     Each round's coin comes from the seed and the round's position, so there is still
     no state between calls and the same seed always gives the same moves.
     """
 
     name = "RND"
+    cooperate_rate = 0.5
 
     def next_move(self, my_history, their_history):
         coin = random.Random(f"{self.seed}:{len(my_history)}").random()
-        return Move.COOPERATE if coin < 0.5 else Move.DEFECT
+        return Move.COOPERATE if coin < self.cooperate_rate else Move.DEFECT
+
+
+class RandomMove25(RandomMove):
+    name = "RND25"
+    cooperate_rate = 0.25
+
+
+class RandomMove75(RandomMove):
+    name = "RND75"
+    cooperate_rate = 0.75
+
+
+class RandomMove90(RandomMove):
+    name = "RND90"
+    cooperate_rate = 0.90
 
 
 STRATEGIES: dict[str, type[Strategy]] = {
-    cls.name: cls for cls in (AlwaysCooperate, AlwaysDefect, TitForTat, GrimTrigger, RandomMove)
+    cls.name: cls for cls in (AlwaysCooperate, AlwaysDefect, TitForTat, GrimTrigger,
+                              RandomMove, RandomMove25, RandomMove75, RandomMove90)
 }
 
 
