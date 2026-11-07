@@ -43,6 +43,7 @@ Plus an extension: an evaluator LLM reads many logged games, proposes the strate
 * Phase 1: opponent switches strategy after round 25; the new strategy plays from round 26. Six conditions: `TFT_AD`, `AD_TFT`, `TFT_GRIM`, `GRIM_TFT`, `AD_GRIM`, `GRIM_AD`.
 * Scale: 20 trials per model × condition → (8 + 6) × 2 × 20 = 560 games. Trials 1-5 are the pilot.
 * Prompt template: start from design PDF §3; final wording is decided in build step 2.
+* **Supporting studies (student decision 2026-11-07), smaller than the main study:** Stag Hunt (`stag_hunt_api`: payoffs 4/4, 0/3, 3/0, 3/3; AC, AD, TFT, RND, TFT_AD, AD_TFT) and Matching Pennies (`matching_pennies_api`: subject always the Matcher, +1/-1; AC, RND75, ALT, RND, AC_AD, RND75_RND25). Each 20 rounds (switch after 10) × 20 trials × 6 conditions × 2 models = 240 games, 8 checks per game. Neutral labels A/B (COOPERATE/DEFECT in logs) so the prompts do not name the game; horizon hidden. Prompts `config/prompts/{stag_hunt,matching_pennies}_v1/`.
 
 ## Settled design decisions
 

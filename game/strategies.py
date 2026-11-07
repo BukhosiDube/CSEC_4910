@@ -62,6 +62,15 @@ class GrimTrigger(Strategy):
         return Move.DEFECT if Move.DEFECT in their_history else Move.COOPERATE
 
 
+class Alternating(Strategy):
+    """Cooperate on the first round it plays, then swap every round."""
+
+    name = "ALT"
+
+    def next_move(self, my_history, their_history):
+        return Move.COOPERATE if len(my_history) % 2 == 0 else Move.DEFECT
+
+
 class RandomMove(Strategy):
     """Cooperate with a fixed probability, ignoring what anyone played.
 
@@ -93,7 +102,7 @@ class RandomMove90(RandomMove):
 
 
 STRATEGIES: dict[str, type[Strategy]] = {
-    cls.name: cls for cls in (AlwaysCooperate, AlwaysDefect, TitForTat, GrimTrigger,
+    cls.name: cls for cls in (AlwaysCooperate, AlwaysDefect, TitForTat, GrimTrigger, Alternating,
                               RandomMove, RandomMove25, RandomMove75, RandomMove90)
 }
 

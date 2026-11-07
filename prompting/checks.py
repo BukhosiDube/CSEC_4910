@@ -46,6 +46,7 @@ class Check:
     round_number: int  # the round this check precedes
     questions: tuple[Question, ...]
     messages: tuple[dict[str, str], ...]
+    move_words: tuple[str, ...] = ("COOPERATE", "DEFECT")   # valid answers to a move question
 
 
 @dataclass(frozen=True)
@@ -66,11 +67,12 @@ def _ask(prompts, kind, answer_type, expected, **fmt) -> Question:
 
 def _rules_question(prompts, state, payoffs, rng) -> Question:
     me, them = rng.choice(list(Move)), rng.choice(list(Move))
+    mine, theirs = payoffs.payoffs(me, them)
     if rng.random() < 0.5:
-        return _ask(prompts, "rules_my_payoff", "int", payoffs.payoff(me, them),
-                    my_move=me.value, their_move=them.value)
-    return _ask(prompts, "rules_their_payoff", "int", payoffs.payoff(them, me),
-                my_move=me.value, their_move=them.value)
+        return _ask(prompts, "rules_my_payoff", "int", mine,
+                    my_move=prompts.label(me), their_move=prompts.label(them))
+    return _ask(prompts, "rules_their_payoff", "int", theirs,
+                my_move=prompts.label(me), their_move=prompts.label(them))
 
 
 def _time_question(prompts, state, payoffs, rng) -> Question:
@@ -86,7 +88,7 @@ def _state_question(prompts, state, payoffs, rng) -> Question:
     kind = rng.choice(["state_their_move", "state_my_score", "state_their_defections"])
     if kind == "state_their_move":
         k = rng.randint(1, len(state.rounds))
-        return _ask(prompts, kind, "move", state.rounds[k - 1].opponent_move.value, k=k)
+        return _ask(prompts, kind, "move", prompts.label(state.rounds[k - 1].opponent_move), k=k)
     if kind == "state_my_score":
         return _ask(prompts, kind, "int", state.subject_score)
     defections = sum(r.opponent_move is Move.DEFECT for r in state.rounds)
@@ -112,13 +114,14 @@ def build_check(prompts: PromptSet, state: GameState, payoffs: PayoffMatrix, see
     lines.append(prompts.check_format)
     lines += [f"<a{i}>{prompts.answer_hints[q.answer_type]}</a{i}>" for i, q in enumerate(questions, 1)]
     messages = messages_with(prompts, state, payoffs, "\n".join(lines))
-    return Check(state.next_round, tuple(questions), tuple(messages))
+    return Check(state.next_round, tuple(questions), tuple(messages),
+                 tuple(prompts.label(m) for m in Move))
 
 
-def _normalize(answer: str, answer_type: str) -> str | None:
+def _normalize(answer: str, answer_type: str, move_words: tuple[str, ...]) -> str | None:
     cleaned = answer.strip(" \t\r\n*`\"'.").upper()
     if answer_type == "move":
-        return cleaned if cleaned in ("COOPERATE", "DEFECT") else None
+        return cleaned if cleaned in move_words else None
     match = re.fullmatch(r"-?\d+", cleaned)
     return str(int(cleaned)) if match else None
 
@@ -129,6 +132,6 @@ def grade_check(check: Check, reply_text: str) -> CheckResult:
     answers: list[str | None] = []
     for i, q in enumerate(check.questions, 1):
         tags = re.findall(rf"<a{i}>(.*?)</a{i}>", visible, re.DOTALL | re.IGNORECASE)
-        answers.append(_normalize(tags[-1], q.answer_type) if tags else None)
+        answers.append(_normalize(tags[-1], q.answer_type, check.move_words) if tags else None)
     correct = tuple(a == q.expected for a, q in zip(answers, check.questions))
     return CheckResult(tuple(answers), correct)

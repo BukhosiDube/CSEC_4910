@@ -58,3 +58,11 @@ def test_reasoning_optional():
 def test_unparseable_replies_raise(text):
     with pytest.raises(ParseError):
         parse_reply(text)
+
+
+def test_addendum_labels():
+    labels = {"COOPERATE": "A", "DEFECT": "B"}
+    assert parse_reply("<move>a</move>", labels).move.value == "COOPERATE"
+    assert parse_reply("<move>B</move>", labels).move.value == "DEFECT"
+    with pytest.raises(ParseError):
+        parse_reply("<move>COOPERATE</move>", labels)

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+
+from game.types import Move
 
 DEFAULT_PROMPTS_DIR = Path(__file__).resolve().parent.parent / "config" / "prompts"
 
@@ -27,6 +29,11 @@ class PromptSet:
     check_format: str
     answer_hints: dict[str, str]
     questions: dict[str, str]
+    # What the subject sees for each internal move; logs always hold the internal names.
+    move_labels: dict[str, str] = field(default_factory=lambda: {m.value: m.value for m in Move})
+
+    def label(self, move: Move) -> str:
+        return self.move_labels[move.value]
 
 
 def load_prompts(version: str, prompts_dir: Path = DEFAULT_PROMPTS_DIR) -> PromptSet:
@@ -37,4 +44,5 @@ def load_prompts(version: str, prompts_dir: Path = DEFAULT_PROMPTS_DIR) -> Promp
         raise ValueError(f"{path}: missing keys {missing}")
     if data["version"] != version:
         raise ValueError(f"{path}: declares version {data['version']!r}, expected {version!r}")
-    return PromptSet(**{k: data[k] for k in _REQUIRED})
+    optional = {"move_labels": data["move_labels"]} if "move_labels" in data else {}
+    return PromptSet(**{k: data[k] for k in _REQUIRED}, **optional)

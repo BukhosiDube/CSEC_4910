@@ -51,5 +51,6 @@ def load_plan(path: Path, models_file: Path = DEFAULT_MODELS_FILE) -> list[GameS
                         trial=trial, num_rounds=n, switch_after=switch_after, payoffs=payoffs,
                         prompt_version=cfg["prompt_version"], temperature=temperature,
                         max_tokens=max_tokens, max_retries=cfg["max_retries"], check_rounds=checks,
+                        zero_sum=bool(p.get("zero_sum", False)),
                     ))
     return specs

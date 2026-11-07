@@ -114,3 +114,10 @@ def test_no_switch_strategy_sees_full_history():
     schedule = OpponentSchedule.from_condition("TFT")
     state = play("TFT", [C] * 30)
     assert [r.round_number for r in schedule.visible_history(state)] == list(range(1, 31))
+
+
+def test_random_strategy_after_a_switch_gets_its_own_coins():
+    """Same rate before and after the switch, so identical seeds would replay rounds 1-10."""
+    schedule = OpponentSchedule.from_condition("RND_RND", switch_after=10, seed=7)
+    first, second = schedule.strategy_at(1), schedule.strategy_at(11)
+    assert [first.next_move([C] * i, []) for i in range(10)] != [second.next_move([C] * i, []) for i in range(10)]

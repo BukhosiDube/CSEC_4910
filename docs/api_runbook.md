@@ -34,6 +34,16 @@ change, copy `main_api.yaml` to a new name first, so that old and new games neve
 
 Keep both windows open and the laptop awake while these run.
 
+## 4. Supporting studies: Stag Hunt and Matching Pennies
+
+Run these after the main experiment: the 20 requests a minute limit is per model, so they would
+compete with it. One window per model, starting with `--max-trial 1` (6 games) as a check:
+
+    .venv\Scripts\python.exe -m experiments.run config/experiments/stag_hunt_api.yaml --subject deepseek-v4-pro-api --max-trial 1 --concurrency 3
+    .venv\Scripts\python.exe -m experiments.run config/experiments/matching_pennies_api.yaml --subject deepseek-v4-pro-api --max-trial 1 --concurrency 3
+
+Then repeat without `--max-trial 1`, and for `qwen3.8-max-api`. Finished games are skipped.
+
 ## If a run stops
 
 Re-run the same command. Finished games are skipped, and unfinished games are moved to

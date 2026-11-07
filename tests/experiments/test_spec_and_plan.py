@@ -22,7 +22,7 @@ def test_game_id_is_stable_and_sensitive_to_every_field():
     assert a.game_id == spec().game_id and len(a.game_id) == 16
     changes = dict(experiment="main", phase="phase0", model="x", condition="AD_TFT", trial=2,
                    num_rounds=40, switch_after=20, payoffs=(4, 0, 5, 1), prompt_version="v2",
-                   temperature=0.7, max_tokens=100, max_retries=1, check_rounds=(1,))
+                   temperature=0.7, max_tokens=100, max_retries=1, check_rounds=(1,), zero_sum=True)
     for field in dataclasses.fields(GameSpec):
         assert spec(**{field.name: changes[field.name]}).game_id != a.game_id, field.name
 
@@ -94,3 +94,13 @@ def test_adding_rnd_left_existing_games_untouched():
     assert ac.game_id == "a3d2ec2d684ab31a"
     for condition in ("RND", "RND25", "RND75", "RND90"):
         assert sum(s.condition == condition for s in specs) == 40
+
+
+@pytest.mark.parametrize("name, zero_sum", [("stag_hunt_api", False), ("matching_pennies_api", True)])
+def test_addendum_plans(name, zero_sum):
+    specs = load_plan(CONFIG / f"{name}.yaml")
+    assert len(specs) == 2 * 6 * 20
+    assert {s.num_rounds for s in specs} == {20} and {s.zero_sum for s in specs} == {zero_sum}
+    assert specs[0].check_rounds == (1, 5, 10, 11, 12, 13, 15, 20)
+    assert {s.switch_after for s in specs if s.phase == "phase1"} == {10}
+    assert len({s.game_id for s in specs}) == len(specs)

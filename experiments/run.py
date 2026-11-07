@@ -80,7 +80,7 @@ def run_one(spec: GameSpec, backend: Backend, out_root: Path, version: str | Non
                                                  seed=spec.seed),
         prompts=prompts,
         num_rounds=spec.num_rounds,
-        payoffs=PayoffMatrix(*spec.payoffs),
+        payoffs=PayoffMatrix(*spec.payoffs, zero_sum=spec.zero_sum),
         check_rounds=spec.check_rounds,
         max_retries=spec.max_retries,
         seed=spec.seed,

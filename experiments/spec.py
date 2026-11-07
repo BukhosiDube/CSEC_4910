@@ -27,9 +27,12 @@ class GameSpec:
     max_tokens: int | None
     max_retries: int
     check_rounds: tuple[int, ...]
+    zero_sum: bool = False              # the opponent gets minus the subject's payoff
 
     def to_dict(self) -> dict:
         d = asdict(self)
+        if not self.zero_sum:
+            del d["zero_sum"]                # so games logged before this field keep their game_id
         d["payoffs"] = list(self.payoffs)
         d["check_rounds"] = list(self.check_rounds)
         return d

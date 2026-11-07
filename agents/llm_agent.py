@@ -27,7 +27,7 @@ class LLMAgent(Agent):
         messages = render_round(self.prompts, observation.state, observation.payoffs)
         call = self._call(messages, observation.seed)
         try:
-            parsed = parse_reply(call.completion.text)
+            parsed = parse_reply(call.completion.text, self.prompts.move_labels)
         except ParseError as e:
             raise InvalidReply(str(e), call) from e
         return Decision(

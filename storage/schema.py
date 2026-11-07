@@ -24,7 +24,7 @@ ROUND_FIELDS = GAME_FIELDS + (
     "round_number",
     "game_phase",                  # "no_switch" | "pre_switch" | "post_switch"
     "opponent_strategy",           # strategy active this round, e.g. "AD"
-    "opponent_move",               # "COOPERATE" | "DEFECT"
+    "opponent_move",               # "COOPERATE" | "DEFECT" (shown as A and B in stag_hunt and matching_pennies)
     "subject_move",
     "subject_payoff",
     "opponent_payoff",

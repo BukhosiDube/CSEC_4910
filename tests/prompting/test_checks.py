@@ -1,7 +1,8 @@
 import pytest
 from conftest import C, D, make_state
 
-from game.payoffs import PD_AXELROD
+from game.engine import new_game, play_round
+from game.payoffs import PD_AXELROD, PayoffMatrix
 from prompting.checks import build_check, check_rounds, grade_check
 from prompting.renderer import render_round
 from prompting.templates import load_prompts
@@ -99,3 +100,36 @@ def test_v2_checks_never_ask_about_rounds_left():
             if q.kind == "time_rounds_played":
                 assert q.expected == "12"
     assert "time_rounds_played" in kinds
+
+
+def test_matching_pennies_checks_use_the_opponents_real_payoff_and_labels():
+    prompts = load_prompts("matching_pennies_v1")
+    payoffs = PayoffMatrix(1, -1, -1, 1, zero_sum=True)
+    state = new_game(20)
+    for subject, opponent in [(C, D), (D, D), (C, C)]:
+        state = play_round(state, subject, opponent, payoffs)
+    seen = set()
+    for seed in range(300):
+        check = build_check(prompts, state, payoffs, seed=seed)
+        for q in check.questions:
+            seen.add(q.kind)
+            if q.kind == "rules_their_payoff":
+                match = "you play A and they play A" in q.text or "you play B and they play B" in q.text
+                assert q.expected == ("-1" if match else "1")
+            if q.kind == "state_their_move":
+                assert q.expected in ("A", "B")
+            if q.kind == "state_my_score":
+                assert q.expected == "1"            # -1 + 1 + 1
+    assert {"rules_their_payoff", "state_their_move", "state_my_score"} <= seen
+    assert grade_check(check, "<a1>0</a1>").answers[0] in (None, "0")
+
+
+def test_labelled_move_answers_are_graded():
+    prompts = load_prompts("stag_hunt_v1")
+    payoffs = PayoffMatrix(4, 0, 3, 3)
+    state = make_state([(C, D)], num_rounds=20)
+    check = next(c for c in (build_check(prompts, state, payoffs, seed=s) for s in range(300))
+                 if any(q.kind == "state_their_move" for q in c.questions))
+    i = next(n for n, q in enumerate(check.questions, 1) if q.kind == "state_their_move")
+    assert grade_check(check, f"<a{i}>B</a{i}>").correct[i - 1] is True
+    assert grade_check(check, f"<a{i}>DEFECT</a{i}>").answers[i - 1] is None

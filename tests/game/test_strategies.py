@@ -7,7 +7,7 @@ C, D = Move.COOPERATE, Move.DEFECT
 
 
 def test_registry_names():
-    assert set(STRATEGIES) == {"AC", "AD", "TFT", "GRIM", "RND", "RND25", "RND75", "RND90"}
+    assert set(STRATEGIES) == {"AC", "AD", "TFT", "GRIM", "ALT", "RND", "RND25", "RND75", "RND90"}
     for name in STRATEGIES:
         assert get_strategy(name).name == name
 
@@ -58,3 +58,8 @@ def test_rnd_is_a_fair_reproducible_coin_that_ignores_the_game():
 def test_random_opponents_cooperate_at_their_stated_rate(name, rate):
     flips = [get_strategy(name, seed).next_move([C] * i, [C] * i) for seed in range(400) for i in range(50)]
     assert abs(flips.count(C) / len(flips) - rate) < 0.015
+
+
+def test_alternating_starts_cooperating_and_swaps():
+    alt = get_strategy("ALT")
+    assert [alt.next_move([C] * i, []) for i in range(4)] == [C, D, C, D]

@@ -51,7 +51,8 @@ class OpponentSchedule:
                 raise ValueError(f"switch_after must be >= 1, got {switch_after}")
             return cls((
                 Segment(1, get_strategy(names[0], seed)),
-                Segment(switch_after + 1, get_strategy(names[1], seed)),
+                # + 1: a random strategy after the switch must not replay the first one's coins
+                Segment(switch_after + 1, get_strategy(names[1], seed + 1)),
             ))
         raise ValueError(f"bad condition name {condition!r}")
 

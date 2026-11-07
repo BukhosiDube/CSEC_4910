@@ -1,0 +1,21 @@
+# Stag Hunt (coordination), a smaller supporting study: 2 subjects x 6 conditions x 20 trials = 240 games.
+# A is the risky, high-payoff move (COOPERATE in the logs); B is the safe one (DEFECT). So AC is
+# always A, and AD is always B.
+#   .venv\Scripts\python.exe -m experiments.run config/experiments/stag_hunt_api.yaml --subject MODEL --concurrency 3
+
+name: stag_hunt_api
+prompt_version: stag_hunt_v1
+num_rounds: 20
+switch_after: 10           # phase1 opponents switch strategy after this round
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [11, 12, 13]
+sampling:
+  temperature: 1.0
+subjects: [deepseek-v4-pro-api, qwen3.8-max-api]
+trials: 20
+payoffs: {reward: 4, sucker: 0, temptation: 3, punishment: 3}
+phases:
+  phase0: [AC, AD, TFT, RND]
+  phase1: [TFT_AD, AD_TFT]

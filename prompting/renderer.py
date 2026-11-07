@@ -28,8 +28,8 @@ def history_block(prompts: PromptSet, state: GameState) -> str:
     lines = [
         prompts.history_line.format(
             n=r.round_number,
-            my_move=r.subject_move.value,
-            their_move=r.opponent_move.value,
+            my_move=prompts.label(r.subject_move),
+            their_move=prompts.label(r.opponent_move),
             my_payoff=r.subject_payoff,
             their_payoff=r.opponent_payoff,
         )

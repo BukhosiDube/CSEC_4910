@@ -205,3 +205,15 @@ def test_rnd_games_use_their_own_seed(tmp_path):
     first, second = opponent_moves(specs[0], tmp_path / "a"), opponent_moves(specs[1], tmp_path / "a")
     assert first != second and {"COOPERATE", "DEFECT"} == set(first)
     assert first == opponent_moves(specs[0], tmp_path / "b")
+
+
+@pytest.mark.parametrize("name, zero_sum", [("stag_hunt_api", False), ("matching_pennies_api", True)])
+def test_addendum_games_play_end_to_end(tmp_path, capsys, name, zero_sum):
+    """Full mock games: moves parse under A/B labels, and zero-sum scores cancel."""
+    assert main([str(PILOT.with_name(f"{name}.yaml")), "--mock", "--max-trial", "1", "--out", str(tmp_path)]) == 0
+    summaries = [json.loads(p.read_text()) for p in tmp_path.rglob("*.summary.json")]
+    assert len(summaries) == 12 and {s["status"] for s in summaries} == {"completed"}
+    assert {s["rounds_played"] for s in summaries} == {20}
+    assert {s["checks_total"] for s in summaries} == {8}
+    if zero_sum:
+        assert all(s["subject_score"] + s["opponent_score"] == 0 for s in summaries)
