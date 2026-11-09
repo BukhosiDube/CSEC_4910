@@ -89,6 +89,9 @@ STAG_SYSTEM = MATCHING_SYSTEM.replace("Both choose A: you get 1, they get -1", "
 @pytest.mark.parametrize("version, payoffs, expected", [
     ("stag_hunt_v1", PayoffMatrix(4, 0, 3, 3), STAG_SYSTEM),
     ("matching_pennies_v1", PayoffMatrix(1, -1, -1, 1, zero_sum=True), MATCHING_SYSTEM),
+    ("matching_pennies_v2", PayoffMatrix(1, -1, -1, 1, zero_sum=True), MATCHING_SYSTEM.replace(
+        "\nYour goal", "\nPayoffs can be negative. Your total score is the sum of your payoffs from all rounds, "
+                       "so a payoff of -1 lowers your total by 1.\nYour goal")),
 ])
 def test_addendum_prompts_show_the_agreed_rules_and_never_name_the_game(version, payoffs, expected):
     prompts = load_prompts(version)

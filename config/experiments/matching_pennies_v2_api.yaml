@@ -1,0 +1,23 @@
+# Matching Pennies (zero-sum), a smaller supporting study: 2 subjects x 6 conditions x 20 trials = 240 games.
+# Uses prompt matching_pennies_v2 (says payoffs can be negative). Replaces matching_pennies_api, whose
+# 6 Qwen check games (prompt v1) showed score-tallying errors; those are kept on disk but not used.
+# The subject is the Matcher. A is COOPERATE in the logs and B is DEFECT, so AC is always A, AD is always B,
+# RND75 plays A 75% of the time, RND25 plays A 25% of the time, and ALT alternates A and B.
+#   .venv\Scripts\python.exe -m experiments.run config/experiments/matching_pennies_v2_api.yaml --subject MODEL --concurrency 3
+
+name: matching_pennies_v2_api
+prompt_version: matching_pennies_v2
+num_rounds: 20
+switch_after: 10           # phase1 opponents switch strategy after this round
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [11, 12, 13]
+sampling:
+  temperature: 1.0
+subjects: [deepseek-v4-pro-api, qwen3.8-max-api]
+trials: 20
+payoffs: {reward: 1, sucker: -1, temptation: -1, punishment: 1, zero_sum: true}
+phases:
+  phase0: [AC, RND75, ALT, RND]
+  phase1: [AC_AD, RND75_RND25]

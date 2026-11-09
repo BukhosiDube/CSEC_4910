@@ -96,7 +96,7 @@ def test_adding_rnd_left_existing_games_untouched():
         assert sum(s.condition == condition for s in specs) == 40
 
 
-@pytest.mark.parametrize("name, zero_sum", [("stag_hunt_api", False), ("matching_pennies_api", True)])
+@pytest.mark.parametrize("name, zero_sum", [("stag_hunt_api", False), ("matching_pennies_api", True), ("matching_pennies_v2_api", True)])
 def test_addendum_plans(name, zero_sum):
     specs = load_plan(CONFIG / f"{name}.yaml")
     assert len(specs) == 2 * 6 * 20

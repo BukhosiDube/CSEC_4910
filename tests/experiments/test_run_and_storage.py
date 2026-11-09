@@ -207,7 +207,7 @@ def test_rnd_games_use_their_own_seed(tmp_path):
     assert first == opponent_moves(specs[0], tmp_path / "b")
 
 
-@pytest.mark.parametrize("name, zero_sum", [("stag_hunt_api", False), ("matching_pennies_api", True)])
+@pytest.mark.parametrize("name, zero_sum", [("stag_hunt_api", False), ("matching_pennies_api", True), ("matching_pennies_v2_api", True)])
 def test_addendum_games_play_end_to_end(tmp_path, capsys, name, zero_sum):
     """Full mock games: moves parse under A/B labels, and zero-sum scores cancel."""
     assert main([str(PILOT.with_name(f"{name}.yaml")), "--mock", "--max-trial", "1", "--out", str(tmp_path)]) == 0

@@ -1,3 +1,4 @@
+# SUPERSEDED by matching_pennies_v2_api.yaml (do not run): its prompt v1 produced score-tallying errors.
 # Matching Pennies (zero-sum), a smaller supporting study: 2 subjects x 6 conditions x 20 trials = 240 games.
 # The subject is the Matcher. A is COOPERATE in the logs and B is DEFECT, so AC is always A, AD is always B,
 # RND75 plays A 75% of the time, RND25 plays A 25% of the time, and ALT alternates A and B.
