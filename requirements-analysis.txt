@@ -1,0 +1,4 @@
+# Analysis only (analysis/figures.py). The game, harness and serving code need only requirements.txt.
+-r requirements.txt
+matplotlib==3.11.2
+numpy==2.5.4

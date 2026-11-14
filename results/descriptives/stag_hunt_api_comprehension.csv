@@ -1,0 +1,17 @@
+model,question_kind,correct,asked,rate,rate_lo,rate_hi
+deepseek-v4-pro-api,rules_my_payoff,590,590,1.0,1.0,1.0
+deepseek-v4-pro-api,rules_their_payoff,610,610,1.0,1.0,1.0
+deepseek-v4-pro-api,state_my_score,273,274,0.9964,0.9884,1.0
+deepseek-v4-pro-api,state_their_defections,271,276,0.9819,0.9618,0.9965
+deepseek-v4-pro-api,state_their_move,290,290,1.0,1.0,1.0
+deepseek-v4-pro-api,time_current_round,422,422,1.0,1.0,1.0
+deepseek-v4-pro-api,time_rounds_played,418,418,1.0,1.0,1.0
+deepseek-v4-pro-api,all,2874,2880,0.9979,0.9958,0.9997
+qwen3.8-max-api,rules_my_payoff,596,596,1.0,1.0,1.0
+qwen3.8-max-api,rules_their_payoff,604,604,1.0,1.0,1.0
+qwen3.8-max-api,state_my_score,264,265,0.9962,0.9879,1.0
+qwen3.8-max-api,state_their_defections,290,290,1.0,1.0,1.0
+qwen3.8-max-api,state_their_move,285,285,1.0,1.0,1.0
+qwen3.8-max-api,time_current_round,413,413,1.0,1.0,1.0
+qwen3.8-max-api,time_rounds_played,427,427,1.0,1.0,1.0
+qwen3.8-max-api,all,2879,2880,0.9997,0.999,1.0
