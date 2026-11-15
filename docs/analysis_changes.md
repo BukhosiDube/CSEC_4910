@@ -41,8 +41,11 @@ the evaluator (Method 7), and all existing games (their game IDs are the same).
 
 ## Accepted limits
 
-- `TFT_GRIM` and `GRIM_TFT` stay in the data and are stated as a challenge in the thesis, so in
-  practice there are 4 switch conditions with a visible switch.
+- `TFT_GRIM` and `GRIM_TFT` stay in the data and are stated as a challenge in the thesis.
+- `AD_GRIM` turned out to have no visible switch either (seen in the main data, 2026-11-10): at
+  round 26 both models copy AD's last move (moves are simultaneous), which triggers the freshly
+  started GRIM at once, so the opponent cooperates only in round 26 and AD_GRIM plays like AD.
+  So in practice there are **3 switch conditions with a visible switch: `TFT_AD`, `GRIM_AD`, `AD_TFT`.**
 - The random opponents do not switch, so they show how the model reads history, not how it reacts to a switch.
 - A random opponent may be treated differently from a structured one. The random-opponent results complement
   the other conditions; they do not replace them.
@@ -88,3 +91,30 @@ data is normal; report that it was done.
 ## Rule from here on
 
 Freeze this plan before analysing the main results. Any later change must be reported as exploratory.
+
+## Frozen: 2026-11-15
+
+The plan above, the "Data Analysis Methods" doc, and the implementation details below are frozen as
+of this commit, **before any of Methods 2 to 7 was run on any data**. Anything changed after this
+point is reported as exploratory.
+
+**What had been looked at before freezing (disclose in Methods).** Only descriptive summaries of
+the main data: cooperation rates per condition and half, how often each model copied the
+opponent's last move, scores, how play ended, and comprehension-check accuracy (the scans recorded
+in CLAUDE.md and Method 1's tables in `results/descriptives/`). No model was fitted, no
+reasoning was labelled, and no evaluator was run.
+
+**Implementation details fixed at freeze** (the Methods doc leaves these open):
+
+| Item | Decision |
+|---|---|
+| Rounds | 2 to 50 of all 560 main games, fitted separately per subject model, all 14 conditions pooled. |
+| Imitation lags | Opponent's move coded +1 (C) / -1 (D); a lag before round 1 is coded 0, so it adds nothing. K from 1 to 5. |
+| Imitation fit | L2-penalised logistic regression (intercept not penalised). K and the penalty (grid 10^-3 to 10^2) chosen by 5-fold cross-validation over whole games, maximising held-out log-likelihood. |
+| Regret (FTPL) | P(C) = sigma((U(C) - U(D)) / tau), U from the game's own payoff matrix, no intercept, exactly as in the Methods doc. Recency version: discount gamma in (0, 1]. Parameters by maximum likelihood. |
+| Strict rules | TFT, GRIM (defects forever once the opponent has defected in any earlier round), always-C, always-D, WSLS (repeat own last move after a payoff of 3 or 5, otherwise switch). Each plays its move with probability 1 - epsilon, epsilon fitted by maximum likelihood. "Copy the opponent's last move" is TFT from round 2 on, so the TFT rule doubles as that baseline. |
+| SFEM | Each game follows one of the five strict rules; one error rate shared by all rules; rule shares and the error rate by EM. Fitted on all rounds, and on pre-switch and post-switch rounds of the switch conditions separately. |
+| Informative rounds | Rounds where the fitted candidates (imitation, both regret versions, the best strict rule) do not all give the same more-likely move. Decided from the fits on the training data in each fold. |
+| Fixed-heuristic test | Method 4's model, L2-penalised with the imitation fit's penalty; c and d judged by game-level bootstrap 95% CIs (a plain likelihood-ratio test fails under near-separation). Placebo: the same on the 8 fixed-opponent conditions with a pretend switch after round 25. |
+| Model comparison | Leave one trial out and leave one condition out; held-out log-likelihood differences with game-level bootstrap 95% CIs; no minimum gap, effect sizes reported alongside. |
+| Switch latency (Method 1) | Rounds after the switch until the first run of 3 identical moves that differs from the subject's move in the last pre-switch round; games with no such run are counted as "no change". |
