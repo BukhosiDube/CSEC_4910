@@ -74,14 +74,19 @@ def log_lik(p: np.ndarray, y: np.ndarray) -> float:
     return float(np.sum(np.where(y, np.log(p), np.log1p(-p))))
 
 
+def hits(p: np.ndarray, y: np.ndarray) -> float:
+    """Correct predictions; a prediction of exactly 50% picks neither move and counts as half."""
+    return float(np.sum(np.where(p == 0.5, 0.5, (p > 0.5) == y)))
+
+
 def score(model, games: Sequence[GameData]) -> dict:
     """Log-likelihood (total and per round) and accuracy of a fitted model on some games."""
     preds = model.predict(games)
     ll = sum(log_lik(p, g.y) for p, g in zip(preds, games))
     n = sum(len(g.y) for g in games)
-    hits = sum(int(np.sum((p >= 0.5) == g.y)) for p, g in zip(preds, games))
+    correct = sum(hits(p, g.y) for p, g in zip(preds, games))
     return {"log_lik": ll, "rounds": n, "ll_per_round": ll / n if n else math.nan,
-            "accuracy": hits / n if n else math.nan}
+            "accuracy": correct / n if n else math.nan}
 
 
 def _sigmoid(x):
@@ -381,6 +386,20 @@ class SFEM:
 
     def params(self):
         return {"epsilon": self.eps, **{f"share_{r}": float(s) for r, s in zip(self.rules, self.shares)}}
+
+
+# Which of the study's hypotheses each model stands for (reports are grouped by this).
+HYPOTHESES = {
+    "1. Imitation": ("imitation",),
+    "2. Regret minimisation": ("regret", "regret_recency"),
+    "3. Fixed heuristic": ("TFT", "GRIM", "WSLS", "AC", "AD", "sfem"),
+    "Baseline": ("constant",),
+}
+LABELS = {"imitation": "Imitation (opponent's last K moves)", "regret": "Regret (FTPL)",
+          "regret_recency": "Regret, recency-weighted", "TFT": "Tit-for-Tat (= copy last move)",
+          "GRIM": "GRIM trigger", "WSLS": "Win-stay, lose-shift", "AC": "Always cooperate",
+          "AD": "Always defect", "sfem": "SFEM (best of the 5 rules per game)",
+          "constant": "Overall cooperation rate"}
 
 
 def candidate_models() -> list:

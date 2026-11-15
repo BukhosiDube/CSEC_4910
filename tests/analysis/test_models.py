@@ -152,3 +152,10 @@ def test_predictions_are_probabilities_of_the_right_length():
     for m in (ConstantRate(), StrictRule("GRIM"), ImitationCV(n_folds=2), FTPL(), FTPL(True), SFEM()):
         for p, g in zip(m.fit(games).predict(games), games):
             assert len(p) == len(g.y) and np.all((p >= 0) & (p <= 1))
+
+
+def test_a_fifty_fifty_prediction_counts_as_half_a_hit():
+    from analysis.models import hits
+    y = np.array([True, False, True, False])
+    assert hits(np.array([0.5, 0.5, 0.9, 0.1]), y) == 3.0
+    assert hits(np.array([0.4999, 0.5001, 0.5, 0.5]), y) == 1.0
