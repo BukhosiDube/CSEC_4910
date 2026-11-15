@@ -129,3 +129,9 @@ the primary results and are reported unchanged. Both are in `analysis/compare.py
 |---|---|---|
 | Method 4 with memory | The frozen model looks only at the opponent's last move, so a fixed rule with memory (GRIM, or imitation with K = 5, the look-back cross-validation chose) also shows up as "rule changed at the switch". | Same model plus the opponent's moves 2-5 rounds back (+1/-1/0, as in imitation) and "the opponent defected in some round before t-1" (0/1). Same penalty, bootstrap and placebo. Only c and d are reported. |
 | Informative rounds without regret | Regret always predicts D, so under the frozen definition any round where another candidate predicts C counts as informative. 87% of DeepSeek's informative moves were C, which is the opposite of the intent. | Rounds where imitation and the best strict rule of the fold predict different moves. Reported as a fourth scoring subset. |
+
+**Method 6 scope widened (2026-11-15, student decision).** GLM labels the supporting studies too
+(Stag Hunt and Matching Pennies v2): 73,120 texts instead of 54,880. The main-study labels are the
+planned Method 6; the supporting-study labels are exploratory (Phase 5). Validation is unchanged:
+the student hand-labels 75 texts, blind to GLM's labels, kappa >= 0.6. Classifier: GLM-5.3 through
+OpenRouter, pinned to Novita's FP8 copy, temperature 0, rubric `config/prompts/classifier_v1/`.

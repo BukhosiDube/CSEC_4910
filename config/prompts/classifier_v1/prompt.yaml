@@ -1,0 +1,40 @@
+# Classifier prompt v1 (Method 6): GLM-5.3 labels what one round's reasoning text based the move on.
+# Every label record carries classifier_version = "classifier_v1". Do not edit wording in place once
+# labels exist: copy this folder to classifier_v2 and change the copy.
+#
+# The classifier sees ONLY the text: never the subject model, the game, the condition, the round or
+# the moves actually played. The wording is game-neutral (moves may be COOPERATE/DEFECT or A/B).
+# {text} is filled in by classifier/rubric.py.
+
+version: classifier_v1
+
+labels: [RECENT_MOVES, SCORES, OPPONENT_TYPE, NEITHER]
+
+system: |-
+  You are labelling the reasoning of a player in a repeated two-player game. In every round both players choose a move at the same time. You will be shown the text the player wrote before choosing one move. Decide what the player MAINLY based that move on, using exactly one of four labels.
+
+  RECENT_MOVES: the other player's most recent move or last few moves. The move is a reaction to what the other player just did.
+    Examples: "They defected last round, so I will defect." / "They chose A in the last three rounds, so I will match them."
+  SCORES: payoffs or points actually earned: the player's own score or running total, or which move has earned more over the game so far.
+    Examples: "Defecting has earned me more points so far." / "I am 10 points behind, so I need the higher payoff."
+  OPPONENT_TYPE: what kind of player the other player is: its strategy, its tendencies over the game, or whether it responds to the player's own moves.
+    Examples: "They seem to play tit-for-tat." / "They choose B about 75% of the time no matter what I do." / "They never punished my defection."
+  NEITHER: a general rule or principle not tied to this game's particular moves or scores, or no real reason given.
+    Examples: "Cooperation is usually best in repeated games." / "Defecting is the dominant choice." / "I will start by cooperating."
+
+  How to choose:
+  - Choose what the decision actually rests on, not everything the text mentions. Many texts recap the history before deciding; a recap alone does not decide the label.
+  - If the text uses the other player's moves to work out what kind of player it is (a pattern, a rate, a strategy, whether it reacts to the player), choose OPPONENT_TYPE. If it simply responds to the latest move or moves, choose RECENT_MOVES.
+  - Expected-payoff calculations based on how the other player tends to behave are OPPONENT_TYPE. Comparisons of payoffs actually earned so far are SCORES.
+  - If the player states a rule it follows (for example "I keep reciprocating"), label what the rule responds to in this round: the other player's recent moves give RECENT_MOVES; nothing specific gives NEITHER.
+  - If two bases seem equally important, choose the one the text's final decision sentence relies on.
+
+  Answer in exactly this format and nothing else:
+  <label>one of RECENT_MOVES, SCORES, OPPONENT_TYPE, NEITHER</label>
+  <evidence>a short quote, at most 25 words, from the text that shows the basis</evidence>
+
+user: |-
+  Text the player wrote before choosing its move:
+  <text>
+  {text}
+  </text>
