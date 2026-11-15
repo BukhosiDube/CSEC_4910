@@ -189,3 +189,33 @@ def test_figures_are_written_from_the_tables(tmp_path):
     figures_main(["--experiments", "exp", "--tables", str(tmp_path / "tables"), "--out", str(tmp_path / "fig")])
     names = sorted(p.name for p in (tmp_path / "fig").iterdir())
     assert names == ["exp_before_after.pdf", "exp_before_after.png", "exp_by_round.pdf", "exp_by_round.png"]
+
+
+@pytest.mark.parametrize("moves, split, expected", [
+    ("DDDCCC", 3, 1),      # changes right after the switch
+    ("DDDDCCC", 3, 2),     # one more D first
+    ("DDDCDCCC", 3, 3),    # a lone C is not a run of 3
+    ("CCCCCC", 3, None),   # never changes
+    ("DDDCCD", 3, None),   # run of only 2
+])
+def test_switch_latency(moves, split, expected):
+    from analysis.descriptives import switch_latency
+    assert switch_latency(tuple(m == "C" for m in moves), split) == expected
+
+
+def test_fit_command_writes_parameters(tmp_path):
+    from analysis.fit import run as fit_run
+    for t in range(1, 6):
+        write_game(tmp_path, "a", "AD_TFT", t, "DDDDDCCCCC", "DDDDDCCCCC", switch_after=5)
+        write_game(tmp_path, "a", "RND", t, "CDCDDCDCCD", "DCDDCDCCDC")
+    for d in tmp_path.glob("exp/*/*/*/trial_*.summary.json"):   # write_game leaves payoffs out of the spec
+        s = json.loads(d.read_text(encoding="utf-8"))
+        s["spec"]["payoffs"], s["game_id"] = [3, 0, 5, 1], d.stem
+        d.write_text(json.dumps(s), encoding="utf-8")
+    fits = fit_run("exp", tmp_path, tmp_path / "out")
+    assert set(fits["a"]["models"]) == {"constant", "TFT", "GRIM", "AC", "AD", "WSLS", "imitation", "regret",
+                                        "regret_recency", "sfem"}
+    # TFT misses once per AD_TFT game (round 6: C after the opponent's D) and never in the RND games
+    assert fits["a"]["models"]["TFT"]["params"]["epsilon"] == pytest.approx(5 / 90)
+    assert "pre" in fits["a"]["sfem_switch_conditions"]
+    assert (tmp_path / "out" / "exp_fits.md").exists()

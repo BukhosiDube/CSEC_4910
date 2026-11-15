@@ -17,6 +17,8 @@ fixed opponent, so fixed-opponent conditions give a like-for-like comparison):
   mutual_post   share of rounds after the split where both cooperated
   opp_coop      share of rounds the opponent cooperated
   settle_round  first round from which the subject never changes its move again
+  switch_latency  (Methods doc, Method 1) rounds after the split until the first run of 3 identical moves
+                that differs from the subject's move in the last round before it; None = no change
   ends_C/ends_D subject played C (D) in each of the last 5 rounds
   restored      both played C in each of the last 5 rounds
 Rates pool rounds over games; CIs resample whole games (bootstrap). Per-round CIs are Wilson.
@@ -51,6 +53,18 @@ def settle_round(moves: tuple[bool, ...]) -> int:
     return r
 
 
+def switch_latency(moves: tuple[bool, ...], split: int, run: int = 3) -> int | None:
+    """Rounds after round `split` until a run of `run` identical moves, all different from the move in
+    round `split`, starts (a run starting in round split+1 gives 1). None if there is no such run."""
+    if split < 1 or split >= len(moves):
+        return None
+    before = moves[split - 1]
+    for i in range(split, len(moves) - run + 1):
+        if all(m != before for m in moves[i:i + run]):
+            return i - split + 1
+    return None
+
+
 def game_metrics(g: Game) -> dict:
     """Per-game numbers. Rates are (numerator, denominator) so they can be pooled over games."""
     s, o, T, k = g.subject_c, g.opponent_c, len(g.rounds), g.split
@@ -66,6 +80,7 @@ def game_metrics(g: Game) -> dict:
         "subject_score": g.summary["subject_score"],
         "opponent_score": g.summary["opponent_score"],
         "settle_round": settle_round(s),
+        "switch_latency": switch_latency(s, k),
         "completion_tokens": (g.summary.get("tokens") or {}).get("completion", math.nan),
         "ends_C": T >= LAST and all(s[-LAST:]),
         "ends_D": T >= LAST and not any(s[-LAST:]),
@@ -124,6 +139,9 @@ def condition_rows(games: list[Game], n_boot: int, seed: int) -> list[dict]:
             row.update({name: _r(statistics.fmean(vals) if vals else math.nan), f"{name}_lo": _r(lo),
                         f"{name}_hi": _r(hi)})
         row["settle_round_median"] = statistics.median(m["settle_round"] for m in ms) if ms else ""
+        lat = [m["switch_latency"] for m in ms if m["switch_latency"] is not None]
+        row["switch_changed"] = len(lat)
+        row["switch_latency_median"] = statistics.median(lat) if lat else ""
         for name in FLAGS:
             row[name] = sum(m[name] for m in ms)
         row["reasked_rounds"] = sum(m["reasked_rounds"] for m in ms)
@@ -212,6 +230,11 @@ def _pct(row: dict, name: str, digits: int = 0) -> str:
     return f"{f(row[name])} [{f(row[name + '_lo'])}-{f(row[name + '_hi'])}]"
 
 
+def _latency(row: dict) -> str:
+    n = row["switch_changed"]
+    return f"{n}/{row['n_games'] - row['n_aborted']}" + (f" ({row['switch_latency_median']:g})" if n else "")
+
+
 def _big(d: dict) -> bool:
     limit = MD_MIN_DIFF["rate"] if d["metric"] in RATES else MD_MIN_DIFF["score"]
     return d["ci_excludes_0"] and abs(d["diff_b_minus_a"]) >= limit
@@ -224,18 +247,20 @@ def markdown(experiment: str, cond: list[dict], comp: list[dict], diffs: list[di
            f"bootstrap ({n_boot:,} resamples). '{label}' = the subject cooperated"
            + ("" if label == "C" else " (chose A)") + ". 'Before/after' = rounds up to / after the switch, or "
            "the two halves of the game for a fixed opponent. 'Copy' = played the opponent's previous move. "
+           "'Changed after split': games whose play changed after the switch (first run of 3 identical moves "
+           "unlike the last pre-switch move), with the median number of rounds it took. "
            "Ends D / restored: of the games, how many end with 5 rounds of the subject defecting / of mutual "
            "cooperation.", ""]
     for model in sorted({r["model"] for r in cond}):
         out += [f"## {model}", "",
                 f"| Condition | Games | {label}% before | {label}% after | Copy % | Score (subject-opp.) "
-                f"| Settles at (median) | Ends D | Restored | Checks right |",
-                "|---|---|---|---|---|---|---|---|---|---|"]
+                f"| Settles at (median) | Changed after split (median latency) | Ends D | Restored | Checks right |",
+                "|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in (r for r in cond if r["model"] == model):
             aborted = f" ({r['n_aborted']} aborted)" if r["n_aborted"] else ""
             out.append(f"| {r['condition']} | {r['n_games']}{aborted} | {_pct(r, 'coop_pre')} | "
                        f"{_pct(r, 'coop_post')} | {_pct(r, 'copy')} | {r['subject_score']:.1f}-"
-                       f"{r['opponent_score']:.1f} | {r['settle_round_median']:g} | {r['ends_D']} | "
+                       f"{r['opponent_score']:.1f} | {r['settle_round_median']:g} | {_latency(r)} | {r['ends_D']} | "
                        f"{r['restored']} | {r['checks_correct']}/{r['checks_total']} |")
         out.append("")
     if diffs:
