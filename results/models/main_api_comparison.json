@@ -134,6 +134,140 @@
      "after, opp D": 0.05972662593845172
     },
     "verdict": "rule changed at the switch"
+   },
+   "switch_memory": {
+    "games": 120,
+    "conditions": [
+     "AD_GRIM",
+     "AD_TFT",
+     "GRIM_AD",
+     "GRIM_TFT",
+     "TFT_AD",
+     "TFT_GRIM"
+    ],
+    "penalty": 1.0,
+    "coef": {
+     "a (baseline)": {
+      "value": -4.872459109898873,
+      "lo": -5.209549541698215,
+      "hi": -4.459773067155955,
+      "excludes_0": true
+     },
+     "b (follows opp.)": {
+      "value": 7.616643824513831,
+      "lo": 7.359402528742973,
+      "hi": 7.851770914855936,
+      "excludes_0": true
+     },
+     "c (shift after switch)": {
+      "value": 0.09476211072131839,
+      "lo": -0.25117156105170374,
+      "hi": 0.3961478603445745,
+      "excludes_0": false
+     },
+     "d (change in following)": {
+      "value": -0.7947741180430153,
+      "lo": -1.1917039274515946,
+      "hi": -0.1989437795815189,
+      "excludes_0": true
+     }
+    },
+    "p_coop": {
+     "before, opp C": 0.9395840829361287,
+     "before, opp D": 0.007596372247278798,
+     "after, opp C": 0.8853574776426875,
+     "after, opp D": 0.008345129992403085
+    },
+    "verdict": "rule changed at the switch"
+   },
+   "placebo_memory": {
+    "games": 160,
+    "conditions": [
+     "AC",
+     "AD",
+     "GRIM",
+     "RND",
+     "RND25",
+     "RND75",
+     "RND90",
+     "TFT"
+    ],
+    "penalty": 1.0,
+    "coef": {
+     "a (baseline)": {
+      "value": -0.959389335399296,
+      "lo": -1.3746051154861287,
+      "hi": -0.5746411218372207,
+      "excludes_0": true
+     },
+     "b (follows opp.)": {
+      "value": 5.020268339421832,
+      "lo": 4.5686851818301015,
+      "hi": 5.573580416767339,
+      "excludes_0": true
+     },
+     "c (shift after switch)": {
+      "value": 1.5623322783413691,
+      "lo": 0.8765544194905883,
+      "hi": 2.1527291734532614,
+      "excludes_0": true
+     },
+     "d (change in following)": {
+      "value": -3.101773971563982,
+      "lo": -3.938056429837324,
+      "hi": -2.2262951868906713,
+      "excludes_0": true
+     }
+    },
+    "p_coop": {
+     "before, opp C": 0.9830581103983296,
+     "before, opp D": 0.27700047675981415,
+     "after, opp C": 0.9256310572758069,
+     "after, opp D": 0.6463293162145156
+    },
+    "verdict": "rule changed at the switch"
+   },
+   "visible_memory": {
+    "games": 60,
+    "conditions": [
+     "AD_TFT",
+     "GRIM_AD",
+     "TFT_AD"
+    ],
+    "penalty": 1.0,
+    "coef": {
+     "a (baseline)": {
+      "value": -4.549678556088554,
+      "lo": -4.829537991457812,
+      "hi": -4.163425396788515,
+      "excludes_0": true
+     },
+     "b (follows opp.)": {
+      "value": 6.835739950286675,
+      "lo": 6.687820132978647,
+      "hi": 7.004596328583594,
+      "excludes_0": true
+     },
+     "c (shift after switch)": {
+      "value": -0.12759619155486085,
+      "lo": -0.6179450081334886,
+      "hi": 0.30187759013069076,
+      "excludes_0": false
+     },
+     "d (change in following)": {
+      "value": -0.7645209134352846,
+      "lo": -1.1782862450536287,
+      "hi": -0.10024467661225725,
+      "excludes_0": true
+     }
+    },
+    "p_coop": {
+     "before, opp C": 0.9077160518148932,
+     "before, opp D": 0.01046003285237396,
+     "after, opp C": 0.8012211799570133,
+     "after, opp D": 0.009218563418704624
+    },
+    "verdict": "rule changed at the switch"
    }
   },
   "method5": {
@@ -389,6 +523,92 @@
       "sfem": {
        "ll_per_move": -0.13781243599075146,
        "accuracy": 0.952,
+       "diff_vs_best": 0.0,
+       "diff_lo": 0.0,
+       "diff_hi": 0.0,
+       "tied_with_best": true
+      }
+     }
+    },
+    "informative rounds without regret (supplementary)": {
+     "moves": 1957,
+     "best": "sfem",
+     "models": {
+      "constant": {
+       "ll_per_move": -0.7022029073929528,
+       "accuracy": 0.45886561062851305,
+       "diff_vs_best": -0.3412406806026507,
+       "diff_lo": -0.41771801797913355,
+       "diff_hi": -0.26012902755837586,
+       "tied_with_best": false
+      },
+      "TFT": {
+       "ll_per_move": -1.222102799947789,
+       "accuracy": 0.45886561062851305,
+       "diff_vs_best": -0.8611405731574868,
+       "diff_lo": -1.0500459143307768,
+       "diff_hi": -0.6798006442158625,
+       "tied_with_best": false
+      },
+      "GRIM": {
+       "ll_per_move": -1.178486340900938,
+       "accuracy": 0.541134389371487,
+       "diff_vs_best": -0.817524114110636,
+       "diff_lo": -1.05142069696039,
+       "diff_hi": -0.5749776395519879,
+       "tied_with_best": false
+      },
+      "AC": {
+       "ll_per_move": -0.7022029073929528,
+       "accuracy": 0.45886561062851305,
+       "diff_vs_best": -0.3412406806026507,
+       "diff_lo": -0.4177180179791335,
+       "diff_hi": -0.26012902755837586,
+       "tied_with_best": false
+      },
+      "AD": {
+       "ll_per_move": -0.6931471805599452,
+       "accuracy": 0.5,
+       "diff_vs_best": -0.33218495376964313,
+       "diff_lo": -0.4095197467872353,
+       "diff_hi": -0.24904099049315587,
+       "tied_with_best": false
+      },
+      "WSLS": {
+       "ll_per_move": -0.4897769866252446,
+       "accuracy": 0.912621359223301,
+       "diff_vs_best": -0.12881475983494256,
+       "diff_lo": -0.19523699787483423,
+       "diff_hi": -0.05786405879664293,
+       "tied_with_best": false
+      },
+      "imitation": {
+       "ll_per_move": -1.0118803699271324,
+       "accuracy": 0.45886561062851305,
+       "diff_vs_best": -0.6509181431368303,
+       "diff_lo": -0.8000299223264279,
+       "diff_hi": -0.5047424364067985,
+       "tied_with_best": false
+      },
+      "regret": {
+       "ll_per_move": -0.6929470866471095,
+       "accuracy": 0.541134389371487,
+       "diff_vs_best": -0.3319848598568074,
+       "diff_lo": -0.40939985191941447,
+       "diff_hi": -0.24881340006661565,
+       "tied_with_best": false
+      },
+      "regret_recency": {
+       "ll_per_move": -0.6931434463086263,
+       "accuracy": 0.541134389371487,
+       "diff_vs_best": -0.3321812195183243,
+       "diff_lo": -0.4095174780878161,
+       "diff_hi": -0.24903762244329378,
+       "tied_with_best": false
+      },
+      "sfem": {
+       "ll_per_move": -0.36096222679030204,
+       "accuracy": 0.884517118037813,
        "diff_vs_best": 0.0,
        "diff_lo": 0.0,
        "diff_hi": 0.0,
@@ -757,6 +977,92 @@
        "tied_with_best": true
       }
      }
+    },
+    "informative rounds without regret (supplementary)": {
+     "moves": 2118,
+     "best": "sfem",
+     "models": {
+      "constant": {
+       "ll_per_move": -0.7171013909606716,
+       "accuracy": 0.44995278564683666,
+       "diff_vs_best": -0.3293395778670418,
+       "diff_lo": -0.4111838925257495,
+       "diff_hi": -0.24136042083454667,
+       "tied_with_best": false
+      },
+      "TFT": {
+       "ll_per_move": -1.3661282585680583,
+       "accuracy": 0.44995278564683666,
+       "diff_vs_best": -0.9783664454744285,
+       "diff_lo": -1.1795092295267424,
+       "diff_hi": -0.776748972234852,
+       "tied_with_best": false
+      },
+      "GRIM": {
+       "ll_per_move": -1.2205443425833897,
+       "accuracy": 0.568932955618508,
+       "diff_vs_best": -0.83278252948976,
+       "diff_lo": -1.0908936448080238,
+       "diff_hi": -0.5776564949058252,
+       "tied_with_best": false
+      },
+      "AC": {
+       "ll_per_move": -0.7171013909606716,
+       "accuracy": 0.44995278564683666,
+       "diff_vs_best": -0.3293395778670418,
+       "diff_lo": -0.4111838925257495,
+       "diff_hi": -0.24136042083454676,
+       "tied_with_best": false
+      },
+      "AD": {
+       "ll_per_move": -0.6931471805599451,
+       "accuracy": 0.5,
+       "diff_vs_best": -0.3053853674663153,
+       "diff_lo": -0.385593942505893,
+       "diff_hi": -0.21977579068957773,
+       "tied_with_best": false
+      },
+      "WSLS": {
+       "ll_per_move": -0.49233055725929387,
+       "accuracy": 0.9107648725212465,
+       "diff_vs_best": -0.10456874416566408,
+       "diff_lo": -0.1745142089103954,
+       "diff_hi": -0.030932390950936837,
+       "tied_with_best": false
+      },
+      "imitation": {
+       "ll_per_move": -1.1209858489902655,
+       "accuracy": 0.43106704438149196,
+       "diff_vs_best": -0.7332240358966358,
+       "diff_lo": -0.8952284356960222,
+       "diff_hi": -0.5725196195597967,
+       "tied_with_best": false
+      },
+      "regret": {
+       "ll_per_move": -0.692914118653728,
+       "accuracy": 0.5500472143531634,
+       "diff_vs_best": -0.3051523055600982,
+       "diff_lo": -0.38542956830491015,
+       "diff_hi": -0.21952002897335907,
+       "tied_with_best": false
+      },
+      "regret_recency": {
+       "ll_per_move": -0.6931426369541422,
+       "accuracy": 0.5500472143531634,
+       "diff_vs_best": -0.30538082386051246,
+       "diff_lo": -0.385590352910804,
+       "diff_hi": -0.21977070634709933,
+       "tied_with_best": false
+      },
+      "sfem": {
+       "ll_per_move": -0.3877618130936298,
+       "accuracy": 0.8791312559017942,
+       "diff_vs_best": 0.0,
+       "diff_lo": 0.0,
+       "diff_hi": 0.0,
+       "tied_with_best": true
+      }
+     }
     }
    },
    "leave_one_condition_out_choices": [
@@ -966,6 +1272,140 @@
      "before, opp D": 0.0249600706531814,
      "after, opp C": 0.7745312097198828,
      "after, opp D": 0.03580052988034996
+    },
+    "verdict": "rule changed at the switch"
+   },
+   "switch_memory": {
+    "games": 120,
+    "conditions": [
+     "AD_GRIM",
+     "AD_TFT",
+     "GRIM_AD",
+     "GRIM_TFT",
+     "TFT_AD",
+     "TFT_GRIM"
+    ],
+    "penalty": 1.0,
+    "coef": {
+     "a (baseline)": {
+      "value": -3.147567929773287,
+      "lo": -3.3782245821760144,
+      "hi": -2.900245416392705,
+      "excludes_0": true
+     },
+     "b (follows opp.)": {
+      "value": 7.17177499272194,
+      "lo": 6.965472803070171,
+      "hi": 7.3872705887545065,
+      "excludes_0": true
+     },
+     "c (shift after switch)": {
+      "value": 0.002709937906868741,
+      "lo": -0.4226213891726181,
+      "hi": 0.3063818386667275,
+      "excludes_0": false
+     },
+     "d (change in following)": {
+      "value": -1.051982157273373,
+      "lo": -1.4891903617848883,
+      "hi": -0.4333612961970942,
+      "excludes_0": true
+     }
+    },
+    "p_coop": {
+     "before, opp C": 0.9824364005644054,
+     "before, opp D": 0.04118721556908939,
+     "after, opp C": 0.9514288347294575,
+     "after, opp D": 0.041294366424030726
+    },
+    "verdict": "rule changed at the switch"
+   },
+   "placebo_memory": {
+    "games": 160,
+    "conditions": [
+     "AC",
+     "AD",
+     "GRIM",
+     "RND",
+     "RND25",
+     "RND75",
+     "RND90",
+     "TFT"
+    ],
+    "penalty": 1.0,
+    "coef": {
+     "a (baseline)": {
+      "value": -0.8939163072791072,
+      "lo": -1.419868279156103,
+      "hi": -0.41236271603938307,
+      "excludes_0": true
+     },
+     "b (follows opp.)": {
+      "value": 4.427590845320909,
+      "lo": 3.8535808930841577,
+      "hi": 5.172697311155572,
+      "excludes_0": true
+     },
+     "c (shift after switch)": {
+      "value": 0.8168913654102663,
+      "lo": -0.18293632770025056,
+      "hi": 1.6106546509930315,
+      "excludes_0": false
+     },
+     "d (change in following)": {
+      "value": -1.7633969651649855,
+      "lo": -2.6848853940101702,
+      "hi": -0.716807815957438,
+      "excludes_0": true
+     }
+    },
+    "p_coop": {
+     "before, opp C": 0.9716308741687749,
+     "before, opp D": 0.2903023007423071,
+     "after, opp C": 0.9300312151437561,
+     "after, opp D": 0.48075327923758804
+    },
+    "verdict": "rule changed at the switch"
+   },
+   "visible_memory": {
+    "games": 60,
+    "conditions": [
+     "AD_TFT",
+     "GRIM_AD",
+     "TFT_AD"
+    ],
+    "penalty": 1.0,
+    "coef": {
+     "a (baseline)": {
+      "value": -2.811652397041263,
+      "lo": -3.057858286573829,
+      "hi": -2.513646405090323,
+      "excludes_0": true
+     },
+     "b (follows opp.)": {
+      "value": 6.440333296862087,
+      "lo": 6.224894984978971,
+      "hi": 6.636530790030308,
+      "excludes_0": true
+     },
+     "c (shift after switch)": {
+      "value": -0.20168129597415618,
+      "lo": -0.613650744859576,
+      "hi": 0.11502879158148935,
+      "excludes_0": false
+     },
+     "d (change in following)": {
+      "value": -1.501722632859601,
+      "lo": -1.9274574571494776,
+      "hi": -0.8799010510570971,
+      "excludes_0": true
+     }
+    },
+    "p_coop": {
+     "before, opp C": 0.9741355468872533,
+     "before, opp D": 0.05669774071791749,
+     "after, opp C": 0.8727257298000076,
+     "after, opp D": 0.04682712348181361
     },
     "verdict": "rule changed at the switch"
    }
@@ -1223,6 +1663,92 @@
       "sfem": {
        "ll_per_move": -0.11776714285228228,
        "accuracy": 0.961,
+       "diff_vs_best": 0.0,
+       "diff_lo": 0.0,
+       "diff_hi": 0.0,
+       "tied_with_best": true
+      }
+     }
+    },
+    "informative rounds without regret (supplementary)": {
+     "moves": 1486,
+     "best": "sfem",
+     "models": {
+      "constant": {
+       "ll_per_move": -0.6945911290747395,
+       "accuracy": 0.3546433378196501,
+       "diff_vs_best": -0.5156320188715272,
+       "diff_lo": -0.5732553270167343,
+       "diff_hi": -0.4511887932638881,
+       "tied_with_best": false
+      },
+      "TFT": {
+       "ll_per_move": -1.220465598835848,
+       "accuracy": 0.45625841184387617,
+       "diff_vs_best": -1.0415064886326355,
+       "diff_lo": -1.2663735965639273,
+       "diff_hi": -0.8031683777419679,
+       "tied_with_best": false
+      },
+      "GRIM": {
+       "ll_per_move": -1.0049471112368544,
+       "accuracy": 0.6722745625841184,
+       "diff_vs_best": -0.8259880010336421,
+       "diff_lo": -1.116245690284169,
+       "diff_hi": -0.5290603896614986,
+       "tied_with_best": false
+      },
+      "AC": {
+       "ll_per_move": -0.6943245333743421,
+       "accuracy": 0.4054508748317631,
+       "diff_vs_best": -0.5153654231711298,
+       "diff_lo": -0.5729693075728118,
+       "diff_hi": -0.4508913978233919,
+       "tied_with_best": false
+      },
+      "AD": {
+       "ll_per_move": -0.6934137762603425,
+       "accuracy": 0.44919246298788695,
+       "diff_vs_best": -0.5144546660571302,
+       "diff_lo": -0.5715935976960305,
+       "diff_hi": -0.45073284083630577,
+       "tied_with_best": false
+      },
+      "WSLS": {
+       "ll_per_move": -0.4950196872080286,
+       "accuracy": 0.9454912516823688,
+       "diff_vs_best": -0.31606057700481627,
+       "diff_lo": -0.3675681325861883,
+       "diff_hi": -0.25834994728427374,
+       "tied_with_best": false
+      },
+      "imitation": {
+       "ll_per_move": -1.1829444632530468,
+       "accuracy": 0.32772543741588156,
+       "diff_vs_best": -1.0039853530498344,
+       "diff_lo": -1.2133500916413404,
+       "diff_hi": -0.7824577173583419,
+       "tied_with_best": false
+      },
+      "regret": {
+       "ll_per_move": -0.6928372959524803,
+       "accuracy": 0.5437415881561238,
+       "diff_vs_best": -0.513878185749268,
+       "diff_lo": -0.5709406165572791,
+       "diff_hi": -0.45013873814858074,
+       "tied_with_best": false
+      },
+      "regret_recency": {
+       "ll_per_move": -0.6931432093165689,
+       "accuracy": 0.5437415881561238,
+       "diff_vs_best": -0.5141840991133566,
+       "diff_lo": -0.5713491019538381,
+       "diff_hi": -0.4504312265265324,
+       "tied_with_best": false
+      },
+      "sfem": {
+       "ll_per_move": -0.17895911020321234,
+       "accuracy": 0.9427994616419919,
        "diff_vs_best": 0.0,
        "diff_lo": 0.0,
        "diff_hi": 0.0,
@@ -1585,6 +2111,92 @@
       "sfem": {
        "ll_per_move": -0.12056016510092653,
        "accuracy": 0.961,
+       "diff_vs_best": 0.0,
+       "diff_lo": 0.0,
+       "diff_hi": 0.0,
+       "tied_with_best": true
+      }
+     }
+    },
+    "informative rounds without regret (supplementary)": {
+     "moves": 1786,
+     "best": "sfem",
+     "models": {
+      "constant": {
+       "ll_per_move": -0.7174347266512836,
+       "accuracy": 0.27379619260918253,
+       "diff_vs_best": -0.5005061666778177,
+       "diff_lo": -0.5693858901291505,
+       "diff_hi": -0.42571714211232736,
+       "tied_with_best": false
+      },
+      "TFT": {
+       "ll_per_move": -1.5007343026829476,
+       "accuracy": 0.3891377379619261,
+       "diff_vs_best": -1.2838057427094818,
+       "diff_lo": -1.5245041222684987,
+       "diff_hi": -1.0276409129196677,
+       "tied_with_best": false
+      },
+      "GRIM": {
+       "ll_per_move": -1.0528171920204188,
+       "accuracy": 0.7049272116461366,
+       "diff_vs_best": -0.835888632046953,
+       "diff_lo": -1.1530473923255755,
+       "diff_hi": -0.5116322905160597,
+       "tied_with_best": false
+      },
+      "AC": {
+       "ll_per_move": -0.7126713009375647,
+       "accuracy": 0.3314669652855543,
+       "diff_vs_best": -0.4957427409640988,
+       "diff_lo": -0.5638118785497618,
+       "diff_hi": -0.42069254559505886,
+       "tied_with_best": false
+      },
+      "AD": {
+       "ll_per_move": -0.697910606273664,
+       "accuracy": 0.4423292273236282,
+       "diff_vs_best": -0.4809820463001981,
+       "diff_lo": -0.5479007362933269,
+       "diff_hi": -0.4084107111649936,
+       "tied_with_best": false
+      },
+      "WSLS": {
+       "ll_per_move": -0.5107749447449875,
+       "accuracy": 0.9462486002239642,
+       "diff_vs_best": -0.29384638477152164,
+       "diff_lo": -0.353381817373391,
+       "diff_hi": -0.2259244682823887,
+       "tied_with_best": false
+      },
+      "imitation": {
+       "ll_per_move": -1.2388142390227173,
+       "accuracy": 0.29507278835386336,
+       "diff_vs_best": -1.0218856790492514,
+       "diff_lo": -1.2277498591414673,
+       "diff_hi": -0.7999559508906045,
+       "tied_with_best": false
+      },
+      "regret": {
+       "ll_per_move": -0.6927470204758994,
+       "accuracy": 0.6108622620380739,
+       "diff_vs_best": -0.47581846050243354,
+       "diff_lo": -0.5425688112401491,
+       "diff_hi": -0.40333943472561296,
+       "tied_with_best": false
+      },
+      "regret_recency": {
+       "ll_per_move": -0.6931371143586231,
+       "accuracy": 0.6108622620380739,
+       "diff_vs_best": -0.47620855438515725,
+       "diff_lo": -0.5428450870860704,
+       "diff_hi": -0.40368057721323725,
+       "tied_with_best": false
+      },
+      "sfem": {
+       "ll_per_move": -0.21692855997346588,
+       "accuracy": 0.9356103023516238,
        "diff_vs_best": 0.0,
        "diff_lo": 0.0,
        "diff_hi": 0.0,

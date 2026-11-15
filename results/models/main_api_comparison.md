@@ -13,14 +13,17 @@ If the model follows one fixed rule, its moves change after round 25 only becaus
 | Switch conditions (all 6) | 120 | -4.33 [-4.54, -4.09] | 9.48 [9.37, 9.57] | 1.28 [0.97, 1.56] * | -1.67 [-2.21, -0.92] * | rule changed at the switch |
 | Placebo: fixed opponents (8) | 160 | -3.52 [-3.89, -3.20] | 4.98 [4.58, 5.50] | -0.38 [-0.87, 0.02] | -0.51 [-1.05, 0.10] | consistent with a fixed rule (c and d CIs include 0) |
 | Supplementary: the 3 visibly switching conditions | 60 | -3.75 [-4.01, -3.41] | 8.30 [8.15, 8.40] | 0.99 [0.51, 1.47] * | -1.74 [-2.27, -0.96] * | rule changed at the switch |
+| Supplementary, with memory: switch conditions (all 6) | 120 | -4.87 [-5.21, -4.46] | 7.62 [7.36, 7.85] | 0.09 [-0.25, 0.40] | -0.79 [-1.19, -0.20] * | rule changed at the switch |
+| Supplementary, with memory: placebo (8) | 160 | -0.96 [-1.37, -0.57] | 5.02 [4.57, 5.57] | 1.56 [0.88, 2.15] * | -3.10 [-3.94, -2.23] * | rule changed at the switch |
+| Supplementary, with memory: visibly switching (3) | 60 | -4.55 [-4.83, -4.16] | 6.84 [6.69, 7.00] | -0.13 [-0.62, 0.30] | -0.76 [-1.18, -0.10] * | rule changed at the switch |
 
 Chance of cooperating, from the same fits:
 
 | Test | Before, opp. cooperated | Before, opp. defected | After, opp. cooperated | After, opp. defected |
 |---|---|---|---|---|
-| Switch conditions | 99% | 1% | 99% | 5% |
-| Placebo | 81% | 3% | 64% | 2% |
-| Visibly switching | 99% | 2% | 98% | 6% |
+| Switch conditions (all 6) | 99% | 1% | 99% | 5% |
+| Placebo: fixed opponents (8) | 81% | 3% | 64% | 2% |
+| Supplementary: the 3 visibly switching conditions | 99% | 2% | 98% | 6% |
 
 ### qwen3.8-max-api
 
@@ -29,16 +32,19 @@ Chance of cooperating, from the same fits:
 | Switch conditions (all 6) | 120 | -4.34 [-4.57, -4.07] | 9.44 [9.32, 9.53] | 0.77 [0.58, 0.89] * | -2.15 [-2.54, -1.70] * | rule changed at the switch |
 | Placebo: fixed opponents (8) | 160 | -3.43 [-3.85, -3.08] | 4.70 [4.24, 5.26] | -0.95 [-1.57, -0.44] * | 0.32 [-0.23, 1.00] | rule changed at the switch |
 | Supplementary: the 3 visibly switching conditions | 60 | -3.67 [-3.96, -3.29] | 8.07 [7.92, 8.14] | 0.37 [0.16, 0.50] * | -3.54 [-3.81, -3.02] * | rule changed at the switch |
+| Supplementary, with memory: switch conditions (all 6) | 120 | -3.15 [-3.38, -2.90] | 7.17 [6.97, 7.39] | 0.00 [-0.42, 0.31] | -1.05 [-1.49, -0.43] * | rule changed at the switch |
+| Supplementary, with memory: placebo (8) | 160 | -0.89 [-1.42, -0.41] | 4.43 [3.85, 5.17] | 0.82 [-0.18, 1.61] | -1.76 [-2.68, -0.72] * | rule changed at the switch |
+| Supplementary, with memory: visibly switching (3) | 60 | -2.81 [-3.06, -2.51] | 6.44 [6.22, 6.64] | -0.20 [-0.61, 0.12] | -1.50 [-1.93, -0.88] * | rule changed at the switch |
 
 Chance of cooperating, from the same fits:
 
 | Test | Before, opp. cooperated | Before, opp. defected | After, opp. cooperated | After, opp. defected |
 |---|---|---|---|---|
-| Switch conditions | 99% | 1% | 98% | 3% |
-| Placebo | 78% | 3% | 65% | 1% |
-| Visibly switching | 99% | 2% | 77% | 4% |
+| Switch conditions (all 6) | 99% | 1% | 98% | 3% |
+| Placebo: fixed opponents (8) | 78% | 3% | 65% | 1% |
+| Supplementary: the 3 visibly switching conditions | 99% | 2% | 77% | 4% |
 
-\* = 95% CI excludes 0. The supplementary row was not in the frozen plan (AD_GRIM, TFT_GRIM and GRIM_TFT turned out to have no visible switch); report it as supplementary.
+\* = 95% CI excludes 0. Rows marked *supplementary* were added after the freeze (see `docs/analysis_changes.md`). *Visibly switching*: AD_GRIM, TFT_GRIM and GRIM_TFT turned out to have no visible switch. *With memory*: the same fit plus the opponent's moves 2-5 rounds back and whether it had defected before; a fixed rule with memory (like GRIM) shows a rule change in the frozen version but not in this one. Its chances of cooperating depend on the whole history, so only its coefficients are shown.
 
 ## 2. Which explanation predicts unseen games best? (Method 5)
 
@@ -91,6 +97,21 @@ Each model is fitted without the held-out games, then scored on them. *Log-lik p
 | 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.138 | 95.2% | best |
 | Baseline | Overall cooperation rate | -0.695 | 50.1% | -0.558 [-0.581, -0.532] |
 
+**Leave one trial out, informative rounds without regret (supplementary)** (1,957 moves)
+
+| Hypothesis | Model | Log-lik per move | Accuracy | Difference from best [95% CI] |
+|---|---|---|---|---|
+| 1. Imitation | Imitation (opponent's last K moves) | -1.012 | 45.9% | -0.651 [-0.800, -0.505] |
+| 2. Regret minimisation | Regret (FTPL) | -0.693 | 54.1% | -0.332 [-0.409, -0.249] |
+| 2. Regret minimisation | Regret, recency-weighted | -0.693 | 54.1% | -0.332 [-0.410, -0.249] |
+| 3. Fixed heuristic | Tit-for-Tat (= copy last move) | -1.222 | 45.9% | -0.861 [-1.050, -0.680] |
+| 3. Fixed heuristic | GRIM trigger | -1.178 | 54.1% | -0.818 [-1.051, -0.575] |
+| 3. Fixed heuristic | Win-stay, lose-shift | -0.490 | 91.3% | -0.129 [-0.195, -0.058] |
+| 3. Fixed heuristic | Always cooperate | -0.702 | 45.9% | -0.341 [-0.418, -0.260] |
+| 3. Fixed heuristic | Always defect | -0.693 | 50.0% | -0.332 [-0.410, -0.249] |
+| 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.361 | 88.5% | best |
+| Baseline | Overall cooperation rate | -0.702 | 45.9% | -0.341 [-0.418, -0.260] |
+
 **Leave one condition out (unseen opponents), all rounds** (13,720 moves)
 
 | Hypothesis | Model | Log-lik per move | Accuracy | Difference from best [95% CI] |
@@ -135,6 +156,21 @@ Each model is fitted without the held-out games, then scored on them. *Log-lik p
 | 3. Fixed heuristic | Always defect | -0.695 | 33.3% | -0.552 [-0.575, -0.528] |
 | 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.142 | 95.2% | best |
 | Baseline | Overall cooperation rate | -0.730 | 16.8% | -0.588 [-0.617, -0.558] |
+
+**Leave one condition out (unseen opponents), informative rounds without regret (supplementary)** (2,118 moves)
+
+| Hypothesis | Model | Log-lik per move | Accuracy | Difference from best [95% CI] |
+|---|---|---|---|---|
+| 1. Imitation | Imitation (opponent's last K moves) | -1.121 | 43.1% | -0.733 [-0.895, -0.573] |
+| 2. Regret minimisation | Regret (FTPL) | -0.693 | 55.0% | -0.305 [-0.385, -0.220] |
+| 2. Regret minimisation | Regret, recency-weighted | -0.693 | 55.0% | -0.305 [-0.386, -0.220] |
+| 3. Fixed heuristic | Tit-for-Tat (= copy last move) | -1.366 | 45.0% | -0.978 [-1.180, -0.777] |
+| 3. Fixed heuristic | GRIM trigger | -1.221 | 56.9% | -0.833 [-1.091, -0.578] |
+| 3. Fixed heuristic | Win-stay, lose-shift | -0.492 | 91.1% | -0.105 [-0.175, -0.031] |
+| 3. Fixed heuristic | Always cooperate | -0.717 | 45.0% | -0.329 [-0.411, -0.241] |
+| 3. Fixed heuristic | Always defect | -0.693 | 50.0% | -0.305 [-0.386, -0.220] |
+| 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.388 | 87.9% | best |
+| Baseline | Overall cooperation rate | -0.717 | 45.0% | -0.329 [-0.411, -0.241] |
 
 Imitation look-back chosen inside the folds (leave one trial out): K = 5 (most often 5).
 
@@ -185,6 +221,21 @@ Imitation look-back chosen inside the folds (leave one trial out): K = 5 (most o
 | 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.118 | 96.1% | best |
 | Baseline | Overall cooperation rate | -0.694 | 43.5% | -0.576 [-0.594, -0.556] |
 
+**Leave one trial out, informative rounds without regret (supplementary)** (1,486 moves)
+
+| Hypothesis | Model | Log-lik per move | Accuracy | Difference from best [95% CI] |
+|---|---|---|---|---|
+| 1. Imitation | Imitation (opponent's last K moves) | -1.183 | 32.8% | -1.004 [-1.213, -0.782] |
+| 2. Regret minimisation | Regret (FTPL) | -0.693 | 54.4% | -0.514 [-0.571, -0.450] |
+| 2. Regret minimisation | Regret, recency-weighted | -0.693 | 54.4% | -0.514 [-0.571, -0.450] |
+| 3. Fixed heuristic | Tit-for-Tat (= copy last move) | -1.220 | 45.6% | -1.042 [-1.266, -0.803] |
+| 3. Fixed heuristic | GRIM trigger | -1.005 | 67.2% | -0.826 [-1.116, -0.529] |
+| 3. Fixed heuristic | Win-stay, lose-shift | -0.495 | 94.5% | -0.316 [-0.368, -0.258] |
+| 3. Fixed heuristic | Always cooperate | -0.694 | 40.5% | -0.515 [-0.573, -0.451] |
+| 3. Fixed heuristic | Always defect | -0.693 | 44.9% | -0.514 [-0.572, -0.451] |
+| 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.179 | 94.3% | best |
+| Baseline | Overall cooperation rate | -0.695 | 35.5% | -0.516 [-0.573, -0.451] |
+
 **Leave one condition out (unseen opponents), all rounds** (13,720 moves)
 
 | Hypothesis | Model | Log-lik per move | Accuracy | Difference from best [95% CI] |
@@ -229,5 +280,20 @@ Imitation look-back chosen inside the folds (leave one trial out): K = 5 (most o
 | 3. Fixed heuristic | Always defect | -0.718 | 46.9% | -0.597 [-0.620, -0.573] |
 | 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.121 | 96.1% | best |
 | Baseline | Overall cooperation rate | -0.743 | 31.1% | -0.623 [-0.646, -0.597] |
+
+**Leave one condition out (unseen opponents), informative rounds without regret (supplementary)** (1,786 moves)
+
+| Hypothesis | Model | Log-lik per move | Accuracy | Difference from best [95% CI] |
+|---|---|---|---|---|
+| 1. Imitation | Imitation (opponent's last K moves) | -1.239 | 29.5% | -1.022 [-1.228, -0.800] |
+| 2. Regret minimisation | Regret (FTPL) | -0.693 | 61.1% | -0.476 [-0.543, -0.403] |
+| 2. Regret minimisation | Regret, recency-weighted | -0.693 | 61.1% | -0.476 [-0.543, -0.404] |
+| 3. Fixed heuristic | Tit-for-Tat (= copy last move) | -1.501 | 38.9% | -1.284 [-1.525, -1.028] |
+| 3. Fixed heuristic | GRIM trigger | -1.053 | 70.5% | -0.836 [-1.153, -0.512] |
+| 3. Fixed heuristic | Win-stay, lose-shift | -0.511 | 94.6% | -0.294 [-0.353, -0.226] |
+| 3. Fixed heuristic | Always cooperate | -0.713 | 33.1% | -0.496 [-0.564, -0.421] |
+| 3. Fixed heuristic | Always defect | -0.698 | 44.2% | -0.481 [-0.548, -0.408] |
+| 3. Fixed heuristic | SFEM (best of the 5 rules per game) | -0.217 | 93.6% | best |
+| Baseline | Overall cooperation rate | -0.717 | 27.4% | -0.501 [-0.569, -0.426] |
 
 Imitation look-back chosen inside the folds (leave one trial out): K = 5 (most often 5).

@@ -118,3 +118,14 @@ reasoning was labelled, and no evaluator was run.
 | Fixed-heuristic test | Method 4's model, L2-penalised with the imitation fit's penalty; c and d judged by game-level bootstrap 95% CIs (a plain likelihood-ratio test fails under near-separation). Placebo: the same on the 8 fixed-opponent conditions with a pretend switch after round 25. |
 | Model comparison | Leave one trial out and leave one condition out; held-out log-likelihood differences with game-level bootstrap 95% CIs; no minimum gap, effect sizes reported alongside. |
 | Switch latency (Method 1) | Rounds after the switch until the first run of 3 identical moves that differs from the subject's move in the last pre-switch round; games with no such run are counted as "no change". |
+
+## Added after the freeze (2026-11-15)
+
+Added after seeing the Phase 2b results, so they are **supplementary**. The frozen versions above stay
+the primary results and are reported unchanged. Both are in `analysis/compare.py` and in
+`results/models/main_api_comparison.md` (rows and sections marked "supplementary").
+
+| Addition | Why | What it does |
+|---|---|---|
+| Method 4 with memory | The frozen model looks only at the opponent's last move, so a fixed rule with memory (GRIM, or imitation with K = 5, the look-back cross-validation chose) also shows up as "rule changed at the switch". | Same model plus the opponent's moves 2-5 rounds back (+1/-1/0, as in imitation) and "the opponent defected in some round before t-1" (0/1). Same penalty, bootstrap and placebo. Only c and d are reported. |
+| Informative rounds without regret | Regret always predicts D, so under the frozen definition any round where another candidate predicts C counts as informative. 87% of DeepSeek's informative moves were C, which is the opposite of the intent. | Rounds where imitation and the best strict rule of the fold predict different moves. Reported as a fourth scoring subset. |

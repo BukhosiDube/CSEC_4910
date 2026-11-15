@@ -15,6 +15,12 @@ out (fit on 13 conditions, predict the 14th). Scores: held-out log-likelihood pe
 rounds, on informative rounds (where imitation, both regret versions and the best strict rule of that
 fold do not all predict the same move), and on post-switch rounds. 95% CIs on differences between models
 by resampling whole games (paired: both models scored on the same resampled games).
+
+Supplementary, added after the freeze (docs/analysis_changes.md, "Added after the freeze"):
+  * Method 4 with memory: the same model plus the opponent's moves 2-5 rounds back and "has the opponent
+    ever defected before round t-1", so a fixed rule with memory (GRIM, imitation with K=5) is not
+    mistaken for a rule change.
+  * Informative rounds without regret: rounds where imitation and the best strict rule disagree.
 """
 
 from __future__ import annotations
@@ -29,7 +35,7 @@ import numpy as np
 
 from analysis.load import load_experiment
 from analysis.models import (HYPOTHESES, LABELS, RULES, ImitationCV, StrictRule, _sigmoid, candidate_models,
-                             fit_logistic, hits, log_lik, score, to_data)
+                             fit_logistic, hits, lag_features, log_lik, score, to_data)
 from analysis.stats import resample_indices
 
 COEFS = ("a (baseline)", "b (follows opp.)", "c (shift after switch)", "d (change in following)")
@@ -45,8 +51,19 @@ def m4_design(g) -> np.ndarray:
     return np.column_stack([np.ones(len(rounds)), opp_prev, post, post * opp_prev])
 
 
-def method4(games, penalty: float, n_boot: int, seed: int) -> dict:
-    Xs = [m4_design(g) for g in games]
+MEMORY_LAGS = 5
+
+
+def m4_memory_design(g) -> np.ndarray:
+    """m4_design plus memory controls: opponent's moves 2..5 rounds back (+1 C, -1 D, 0 before round 1)
+    and whether the opponent defected in any round before t-1 (0/1)."""
+    lags = lag_features(g, MEMORY_LAGS)[:, 1:]
+    defected = np.concatenate([[False], np.logical_or.accumulate(~g.o[:-1])])[:-1].astype(float)
+    return np.column_stack([m4_design(g), lags, defected])
+
+
+def method4(games, penalty: float, n_boot: int, seed: int, design=m4_design) -> dict:
+    Xs = [design(g) for g in games]
     ys = [g.y.astype(float) for g in games]
     beta = fit_logistic(np.vstack(Xs), np.concatenate(ys), penalty)
     boots = []
@@ -54,12 +71,14 @@ def method4(games, penalty: float, n_boot: int, seed: int) -> dict:
         boots.append(fit_logistic(np.vstack([Xs[i] for i in idx]), np.concatenate([ys[i] for i in idx]), penalty))
     boots = np.array(boots)
     lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
-    a, b, c, d = beta
+    a, b, c, d = beta[:4]
+    lo, hi = lo[:4], hi[:4]
     return {
         "games": len(games), "conditions": sorted({g.condition for g in games}), "penalty": penalty,
         "coef": {name: {"value": float(v), "lo": float(l), "hi": float(h), "excludes_0": bool(l > 0 or h < 0)}
-                 for name, v, l, h in zip(COEFS, beta, lo, hi)},
+                 for name, v, l, h in zip(COEFS, beta[:4], lo, hi)},
         # the same model in probabilities: chance of cooperating after the opponent cooperated / defected
+        # (memory version: with the memory terms at 0, i.e. the opponent's earlier moves left out)
         "p_coop": {"before, opp C": float(_sigmoid(a + b)), "before, opp D": float(_sigmoid(a)),
                    "after, opp C": float(_sigmoid(a + b + c + d)), "after, opp D": float(_sigmoid(a + c))},
         "verdict": "rule changed at the switch" if (lo[2] > 0 or hi[2] < 0 or lo[3] > 0 or hi[3] < 0)
@@ -80,7 +99,8 @@ def _folds(games, scheme: str) -> list[list[int]]:
 def cross_validate(games, scheme: str) -> dict:
     """Held-out log-lik and hits per game for every model, on all / informative / post-switch rounds."""
     names = [m.name for m in candidate_models()]
-    res = {n: {"ll": np.zeros((len(games), 3)), "n": np.zeros((len(games), 3)), "hit": np.zeros((len(games), 3))}
+    k = len(SUBSETS)
+    res = {n: {"ll": np.zeros((len(games), k)), "n": np.zeros((len(games), k)), "hit": np.zeros((len(games), k))}
            for n in names}
     chosen = []
     for fold in _folds(games, scheme):
@@ -98,8 +118,10 @@ def cross_validate(games, scheme: str) -> dict:
         deciders = ("imitation", "regret", "regret_recency", best_rule)
         for j, (i, g) in enumerate(zip(fold, test)):
             votes = np.array([preds[n][j] >= 0.5 for n in deciders])
+            no_regret = np.array([preds[n][j] >= 0.5 for n in ("imitation", best_rule)])
             subsets = (np.ones(len(g.y), bool), votes.min(axis=0) != votes.max(axis=0),
-                       (g.rounds > g.split) & (g.phase == "phase1"))
+                       (g.rounds > g.split) & (g.phase == "phase1"),
+                       no_regret[0] != no_regret[1])
             for n in names:
                 p = preds[n][j]
                 for s, mask in enumerate(subsets):
@@ -109,7 +131,8 @@ def cross_validate(games, scheme: str) -> dict:
     return {"per_game": res, "imitation_choices": chosen}
 
 
-SUBSETS = ("all rounds", "informative rounds", "post-switch rounds")
+SUBSETS = ("all rounds", "informative rounds", "post-switch rounds",
+           "informative rounds without regret (supplementary)")
 
 
 def summarise(cv: dict, n_boot: int, seed: int) -> dict:
@@ -154,8 +177,7 @@ def markdown(experiment: str, report: dict, n_boot: int) -> str:
     for subject, r in report.items():
         out += [f"### {subject}", "", "| Test | Games | " + " | ".join(COEFS) + " | Verdict |",
                 "|---|---|" + "---|" * (len(COEFS) + 1)]
-        for key, label in (("switch", "Switch conditions (all 6)"), ("placebo", "Placebo: fixed opponents (8)"),
-                           ("visible", "Supplementary: the 3 visibly switching conditions")):
+        for key, label in M4_ROWS:
             m = r["method4"].get(key)
             if not m:
                 continue
@@ -165,13 +187,17 @@ def markdown(experiment: str, report: dict, n_boot: int) -> str:
         out += ["", "Chance of cooperating, from the same fits:", "",
                 "| Test | Before, opp. cooperated | Before, opp. defected | After, opp. cooperated | After, opp. defected |",
                 "|---|---|---|---|---|"]
-        for key, label in (("switch", "Switch conditions"), ("placebo", "Placebo"), ("visible", "Visibly switching")):
+        for key, label in M4_ROWS:
             m = r["method4"].get(key)
-            if m:
+            if m and not key.endswith("_memory"):      # memory rows: probabilities depend on the history
                 out.append(f"| {label} | " + " | ".join(_pct(v) for v in m["p_coop"].values()) + " |")
         out.append("")
-    out += ["\\* = 95% CI excludes 0. The supplementary row was not in the frozen plan (AD_GRIM, TFT_GRIM and "
-            "GRIM_TFT turned out to have no visible switch); report it as supplementary.", "",
+    out += ["\\* = 95% CI excludes 0. Rows marked *supplementary* were added after the freeze (see "
+            "`docs/analysis_changes.md`). *Visibly switching*: AD_GRIM, TFT_GRIM and GRIM_TFT turned out to have "
+            "no visible switch. *With memory*: the same fit plus the opponent's moves 2-5 rounds back and whether "
+            "it had defected before; a fixed rule with memory (like GRIM) shows a rule change in the frozen version "
+            "but not in this one. Its chances of cooperating depend on the whole history, so only its "
+            "coefficients are shown.", "",
             "## 2. Which explanation predicts unseen games best? (Method 5)", "",
             "Each model is fitted without the held-out games, then scored on them. *Log-lik per move*: 0 = certain "
             "and right, -0.693 = coin flip, higher is better. *Difference from best*: below 0 = worse than the best "
@@ -202,6 +228,11 @@ def markdown(experiment: str, report: dict, n_boot: int) -> str:
 
 
 VISIBLE = ("TFT_AD", "GRIM_AD", "AD_TFT")
+M4_ROWS = (("switch", "Switch conditions (all 6)"), ("placebo", "Placebo: fixed opponents (8)"),
+           ("visible", "Supplementary: the 3 visibly switching conditions"),
+           ("switch_memory", "Supplementary, with memory: switch conditions (all 6)"),
+           ("placebo_memory", "Supplementary, with memory: placebo (8)"),
+           ("visible_memory", "Supplementary, with memory: visibly switching (3)"))
 
 
 def run(experiment: str, data_root: Path, out_dir: Path, n_boot: int, seed: int) -> dict:
@@ -216,6 +247,9 @@ def run(experiment: str, data_root: Path, out_dir: Path, n_boot: int, seed: int)
         visible = [g for g in switch if g.condition in VISIBLE]
         if visible:
             m4["visible"] = method4(visible, penalty, n_boot, seed)
+        for key, sub in (("switch", switch), ("placebo", fixed), ("visible", visible)):
+            if sub:
+                m4[key + "_memory"] = method4(sub, penalty, n_boot, seed, design=m4_memory_design)
         m5 = {}
         for scheme in ("leave_one_trial_out", "leave_one_condition_out"):
             cv = cross_validate(gs, scheme)
