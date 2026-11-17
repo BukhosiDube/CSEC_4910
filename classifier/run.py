@@ -8,7 +8,7 @@ Writes one JSON line per text to data/labels/<classifier_version>/labels.jsonl. 
 already in that file are skipped, so an interrupted run just continues. Texts are labelled in a fixed
 random order, so the first N labelled are a random sample; the cost so far is extrapolated to the rest.
 
-The classifier sees only the text (see config/prompts/classifier_v1/prompt.yaml). An unparseable
+The classifier sees only the text (see config/prompts/<version>/prompt.yaml). An unparseable
 reply is re-sent unchanged up to --max-retries times; if all fail the text is recorded with
 label null and parse_ok false (never guessed). An empty text is recorded as EMPTY without a call.
 """

@@ -10,7 +10,7 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = PROJECT_ROOT / "config" / "prompts"
-DEFAULT_VERSION = "classifier_v1"
+DEFAULT_VERSION = "classifier_v2"
 
 
 class LabelParseError(ValueError):

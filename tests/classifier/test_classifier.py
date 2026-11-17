@@ -126,13 +126,13 @@ def test_cli_labels_everything_once_and_resumes(tmp_path, capsys):
     write_game(tmp_path / "raw", condition="AC", rounds=4, thinking=lambda t: "")
     args = ["--data", str(tmp_path / "raw"), "--out", str(tmp_path / "out"), "--mock", "--experiments", "main_api"]
     assert runner.main(args + ["--limit", "5"]) == 0
-    path = tmp_path / "out" / "classifier_v1" / "labels.jsonl"
+    path = tmp_path / "out" / RUBRIC.version / "labels.jsonl"
     assert len(path.read_text().splitlines()) == 5
     assert runner.main(args) == 0
     recs = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(recs) == 12 and len({r["item_id"] for r in recs}) == 12      # 2 games x 3 rounds x 2 texts
     assert {r["label"] for r in recs if r["condition"] == "AC" and r["text_type"] == "thinking"} == {"EMPTY"}
-    assert all(r["classifier_version"] == "classifier_v1" for r in recs)
+    assert all(r["classifier_version"] == RUBRIC.version for r in recs)
 
 
 def test_unparsed_texts_are_retried_and_the_latest_record_wins(tmp_path, monkeypatch):
@@ -142,7 +142,7 @@ def test_unparsed_texts_are_retried_and_the_latest_record_wins(tmp_path, monkeyp
     runner.main(args)
     monkeypatch.setattr(runner, "mock_responder", lambda m, s, i: "<label>SCORES</label>")
     runner.main(args)
-    path = tmp_path / "out" / "classifier_v1" / "labels.jsonl"
+    path = tmp_path / "out" / RUBRIC.version / "labels.jsonl"
     assert len(path.read_text().splitlines()) == 4                 # 2 failed + 2 retried, all kept
     latest = runner.latest_labels(path)
     assert len(latest) == 2 and {r["label"] for r in latest.values()} == {"SCORES"}
@@ -157,7 +157,7 @@ def test_backend_failure_stops_the_run(tmp_path, monkeypatch):
     code = runner.main(["--data", str(tmp_path / "raw"), "--out", str(tmp_path / "out"), "--mock",
                         "--experiments", "main_api", "--concurrency", "1"])
     assert code == 1
-    assert not (tmp_path / "out" / "classifier_v1" / "labels.jsonl").exists()
+    assert not (tmp_path / "out" / RUBRIC.version / "labels.jsonl").exists()
 
 
 # ---------- config ----------
@@ -168,3 +168,9 @@ def test_classifier_model_is_pinned_and_deterministic():
     assert cfg["sampling"]["temperature"] == 0.0
     assert cfg["extra_body"]["provider"] == {"order": ["novita/fp8"], "allow_fallbacks": False,
                                              "require_parameters": True}
+
+
+def test_v1_stays_loadable_for_the_labels_already_made_with_it():
+    v1 = load_rubric("classifier_v1")
+    assert v1.labels == RUBRIC.labels and v1.version == "classifier_v1"
+    assert RUBRIC.version == "classifier_v2"
