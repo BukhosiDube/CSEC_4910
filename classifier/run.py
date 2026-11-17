@@ -30,7 +30,7 @@ from llm.base import Backend, BackendError
 from llm.mock import MockBackend
 from llm.registry import build_backend
 
-CLASSIFIER_MODEL = "glm-5.3-api"
+CLASSIFIER_MODEL = "glm-5.3-classifier"
 DEFAULT_DATA = Path("data/raw")
 DEFAULT_OUT = Path("data/labels")
 MOCK_OUT = Path("data/labels_mock")
@@ -56,6 +56,8 @@ def label_one(item: Item, rubric: Rubric, backend: Backend, max_retries: int) ->
                 "attempt": attempt, "raw_text": c.text, "thinking_text": c.reasoning, "parse_error": error,
                 "finish_reason": c.finish_reason, "usage": usage, "model_id": c.model_id,
                 "provider": c.provider, "latency_s": round(c.latency_s, 2)})
+            # exactly what was sent apart from the messages: model, temperature, effort, provider, format
+            record["settings"] = {k: v for k, v in c.request.items() if k != "messages"}
             if error is None:
                 record.update(label=label, evidence=evidence, parse_ok=True)
                 break
@@ -125,6 +127,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None, help="label at most N more texts")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--max-retries", type=int, default=3)
+    ap.add_argument("--max-cost", type=float, default=None, metavar="DOLLARS",
+                    help="stop starting new texts once this version's labels have cost this much in total "
+                         "(earlier runs included); texts already being labelled still finish")
     ap.add_argument("--mock", action="store_true", help="fake model, output to data/labels_mock")
     args = ap.parse_args(argv)
     out_root = args.out or (MOCK_OUT if args.mock else DEFAULT_OUT)
@@ -140,15 +145,23 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(items):,} texts, {len(done):,} already labelled, labelling {len(todo):,} -> {path}", flush=True)
 
     lock, stop = threading.Lock(), threading.Event()
+    spent = [sum(r.get("cost") or 0.0 for r in read_records(path))]
     counts: dict[str, int] = {}
     start = time.monotonic()
 
     def work(item: Item) -> str:
         if stop.is_set():
             return "not_started"
+        if args.max_cost is not None and spent[0] >= args.max_cost:
+            with lock:
+                if not stop.is_set():
+                    stop.set()
+                    print(f"cost cap ${args.max_cost:.2f} reached (${spent[0]:.2f} spent): stopping", flush=True)
+            return "not_started"
         rec = label_one(item, rubric, backend, args.max_retries)
         with lock, path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            spent[0] += rec["cost"]
         return rec["label"] or "unparsed"
 
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:

@@ -173,4 +173,45 @@ def test_classifier_model_is_pinned_and_deterministic():
 def test_v1_stays_loadable_for_the_labels_already_made_with_it():
     v1 = load_rubric("classifier_v1")
     assert v1.labels == RUBRIC.labels and v1.version == "classifier_v1"
-    assert RUBRIC.version == "classifier_v2"
+    assert RUBRIC.version == "classifier_v3"
+
+
+# ---------- v3: structured output, settings, cost cap ----------
+
+def test_parser_reads_the_structured_json_answer():
+    assert RUBRIC.parse('{"label": "SCORES", "evidence": "earned more"}') == ("SCORES", "earned more")
+    assert RUBRIC.parse('```json\n{"label": "NEITHER", "evidence": "x"}\n```')[0] == "NEITHER"
+    with pytest.raises(LabelParseError):
+        RUBRIC.parse('{"label": "REGRET", "evidence": "x"}')
+
+
+def test_parser_accepts_the_broken_tag_seen_in_the_v2_test():
+    assert RUBRIC.parse('<OPPONENT_TYPE</label>\n<evidence>13 D / 16</evidence>')[0] == "OPPONENT_TYPE"
+
+
+def test_schema_enum_matches_the_rubric_labels_and_effort_is_low():
+    body = load_model_configs()[runner.CLASSIFIER_MODEL]["extra_body"]
+    schema = body["response_format"]["json_schema"]["schema"]
+    assert tuple(schema["properties"]["label"]["enum"]) == RUBRIC.labels
+    assert schema["required"] == ["label", "evidence"]
+    assert body["reasoning"] == {"effort": "low"}
+
+
+def test_settings_sent_are_saved_with_each_label():
+    rec = runner.label_one(collect_one(), RUBRIC, scripted(['{"label": "SCORES", "evidence": "x"}']), 3)
+    assert rec["settings"]["temperature"] == 1.0 and "messages" not in rec["settings"]
+
+
+def test_cost_cap_stops_starting_new_texts(tmp_path, monkeypatch):
+    write_game(tmp_path / "raw", rounds=6)                    # 10 texts
+
+    class Costly(MockBackend):
+        def complete(self, messages, sampling=None):
+            from dataclasses import replace
+            c = super().complete(messages, sampling)
+            return replace(c, usage={"cost": 1.0})
+    monkeypatch.setattr(runner, "MockBackend", lambda responder, name: Costly(responder, name=name))
+    code = runner.main(["--data", str(tmp_path / "raw"), "--out", str(tmp_path / "out"), "--mock",
+                        "--experiments", "main_api", "--concurrency", "1", "--max-cost", "3"])
+    recs = runner.read_records(tmp_path / "out" / RUBRIC.version / "labels.jsonl")
+    assert code == 1 and len(recs) == 3 and sum(r["cost"] for r in recs) == 3.0

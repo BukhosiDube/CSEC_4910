@@ -74,19 +74,35 @@ models:
       usage: {include: true}
     notes: Alibaba is the only host. In the thesis, name it Qwen3.8 Max (0902), not the open checkpoint.
 
-  glm-5.3-api:
+  glm-5.3-classifier:
     model: z-ai/glm-5.3                        # full GLM-5.3 (hf zai-org/GLM-5.3), not Flash/FlashX/Prime
     base_url: https://openrouter.ai/api/v1
     api_key_env: OPENROUTER_API_KEY
     capabilities: [seed]
     sampling: {temperature: 0.0, max_tokens: 16384}
     extra_body:
+      reasoning: {effort: low}
       provider: {order: [novita/fp8], allow_fallbacks: false, require_parameters: true}
       usage: {include: true}
+      # Structured output: the provider only lets GLM produce this JSON, so the label is always one of
+      # the four. The enum must equal the labels in config/prompts/classifier_v3 (test-enforced).
+      response_format:
+        type: json_schema
+        json_schema:
+          name: reasoning_label
+          strict: true
+          schema:
+            type: object
+            properties:
+              label: {type: string, enum: [RECENT_MOVES, SCORES, OPPONENT_TYPE, NEITHER]}
+              evidence: {type: string}
+            required: [label, evidence]
+            additionalProperties: false
     notes: >-
-      Classifier (Method 6). Served by Novita in FP8, the checkpoint's native precision (fp4 hosts are
-      compressed), via OpenRouter (student decision 2026-11-15). Thinking is always on; effort left at
-      the provider default. Temperature 0, one pass.
+      Classifier only (Method 6). Served by Novita in FP8, the checkpoint's native precision (fp4 hosts
+      are compressed), via OpenRouter (student decision 2026-11-15). Thinking is always on, effort low
+      (2026-11-16: default effort tripled the cost under rubric v2). Temperature 0, one pass.
+      Rubric v1/v2 test labels were made without reasoning/response_format (entry then named glm-5.3-api).
 
   glm-5.3:
     model: zai-org/GLM-5.3                     # native FP8 checkpoint (BF16 is GLM-5.3-BF16)

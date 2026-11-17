@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,7 +11,7 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROMPTS_DIR = PROJECT_ROOT / "config" / "prompts"
-DEFAULT_VERSION = "classifier_v2"
+DEFAULT_VERSION = "classifier_v3"
 
 
 class LabelParseError(ValueError):
@@ -30,13 +31,23 @@ class Rubric:
                 {"role": "user", "content": self.user.replace("{text}", text.strip())}]
 
     def parse(self, reply: str) -> tuple[str, str | None]:
-        """-> (label, evidence quote or None)."""
+        """-> (label, evidence quote or None). v3+: JSON {"label", "evidence"} (structured output);
+        v1/v2: <label>...</label> tags."""
+        try:
+            data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", (reply or "").strip()))
+        except json.JSONDecodeError:
+            data = None
+        if isinstance(data, dict):
+            label = str(data.get("label", "")).strip().upper().replace(" ", "_")
+            if label not in self.labels:
+                raise LabelParseError(f"unknown label {data.get('label')!r}")
+            return label, data.get("evidence")
         found = re.findall(r"<label>\s*(.*?)\s*</label>", reply or "", re.S | re.I)
         if not found:
-            # GLM sometimes writes the label itself as the tag, e.g. <OPPONENT_TYPE>...</OPPONENT_TYPE>.
+            # GLM sometimes writes the label itself as the tag, e.g. <OPPONENT_TYPE>... or <OPPONENT_TYPE</label>.
             # Accepted only if exactly one label name appears as a tag, so it is never ambiguous.
             names = "|".join(self.labels)
-            found = sorted({m.upper() for m in re.findall(rf"</?\s*({names})\s*>", reply or "", re.I)})
+            found = sorted({m.upper() for m in re.findall(rf"</?\s*({names})\b", reply or "", re.I)})
         if len(found) != 1:
             raise LabelParseError(f"expected one <label>, found {len(found)}")
         label = found[0].strip().strip("`*\"'").upper().replace(" ", "_")

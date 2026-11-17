@@ -41,7 +41,7 @@ def write_models(tmp_path, text):
 def test_real_models_file_is_valid():
     configs = load_model_configs(DEFAULT_MODELS_FILE)
     assert set(configs) == {"deepseek-v4-pro", "qwen3.8-2.4t-a95b", "glm-5.3",
-                            "deepseek-v4-pro-api", "qwen3.8-max-api", "glm-5.3-api"}
+                            "deepseek-v4-pro-api", "qwen3.8-max-api", "glm-5.3-classifier"}
 
 
 def test_subjects_both_think_and_share_sampling():

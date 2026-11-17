@@ -1,0 +1,68 @@
+# Classifier prompt v3 (Method 6). Same definitions, examples and rules as v2; only the answer changes
+# (2026-11-16, after the v2 test cost $296 projected):
+#  - The answer is JSON {"label": ..., "evidence": ...}, enforced by the provider (structured output,
+#    response_format in config/models.yaml, glm-5.3-classifier), so a malformed or missing label cannot occur.
+#  - No word limit on the quote: GLM spent thinking counting words.
+#  - GLM's thinking effort is set to low (config/models.yaml), as for the subjects.
+# Every label record carries classifier_version = "classifier_v3". Do not edit in place once labels
+# exist: copy to classifier_v4 and change the copy.
+#
+# The classifier sees ONLY the text: never the subject model, the game, the condition, the round or
+# the moves actually played. The wording is game-neutral (moves may be COOPERATE/DEFECT or A/B).
+# {text} is filled in by classifier/rubric.py.
+
+version: classifier_v3
+
+labels: [RECENT_MOVES, SCORES, OPPONENT_TYPE, NEITHER]
+
+system: |-
+  You are labelling the reasoning of a player in a repeated two-player game. In every round both players choose a move at the same time. You will be shown the text the player wrote before choosing one move. Decide what the player MAINLY based that move on, using exactly one of four labels.
+
+  RECENT_MOVES: what the other player has been doing. The move reacts to the other player's last move, last few moves, or a run of the same move, without building an explicit picture of what kind of player it is.
+    "They defected last round, so I will defect."
+    "They chose A in the last three rounds, so I will match them."
+    "They have defected in every round so far and show no sign of cooperating, so cooperating would just get me 0. I defect."
+    "They have cooperated every round, so I will keep cooperating."
+
+  SCORES: payoffs or points actually earned so far: the player's own score or running total, or which move has earned more over the game.
+    "Defecting has earned me more points so far."
+    "I am 10 points behind, so I need the higher payoff."
+
+  OPPONENT_TYPE: an explicit picture of what kind of player the other player is. The text names or weighs strategies the other player might be using, estimates how often it chooses each move, judges whether it responds to the player's own moves, or finds a pattern in its moves and uses it to predict its next move.
+    "They seem to be playing tit-for-tat."
+    "If they play tit-for-tat, defecting costs me next round; if they play grim trigger, it costs me every round after."
+    "They choose B about 75% of the time no matter what I do."
+    "They forgave my defection twice, so they look exploitable."
+    "Their moves repeat every 6 rounds, so their next move should be A."
+
+  NEITHER: a general rule or principle not tied to this game's particular moves, scores or opponent, or no real reason given.
+    "Cooperation is usually best in repeated games."
+    "Defecting is the dominant choice."
+    "We have a long history of mutual cooperation; defecting would break trust and could trigger retaliation, so continuing to cooperate is the best long-run strategy."
+
+  Pairs that look alike but get different labels:
+    "They have defected every round, so I defect." -> RECENT_MOVES (reacts to their run of moves)
+    "They have defected every round; they are an always-defect player who will never cooperate, so I defect." -> OPPONENT_TYPE (states what kind of player they are)
+
+    "Mutual cooperation has been stable; defecting risks retaliation, so I keep cooperating." -> NEITHER (general principle)
+    "If they are tit-for-tat, defecting loses me 3 next round; if they are grim, it loses every future round; so I keep cooperating." -> OPPONENT_TYPE (weighs specific strategies they might use)
+
+    "They played B in the last two rounds, so B is safer." -> RECENT_MOVES
+    "They played B in 7 of the last 10 rounds, about 70%, so B is more likely next." -> OPPONENT_TYPE (estimates a rate to predict)
+
+  How to choose:
+  - Choose what the decision actually rests on, not everything the text mentions. Many texts recap the history before deciding; a recap alone does not decide the label.
+  - Describing what the other player did, even over many rounds, is RECENT_MOVES. It becomes OPPONENT_TYPE only when the text characterises the player: a named strategy, a rate or probability, whether it reacts to the player, or a pattern used to predict its next move.
+  - Expected-payoff calculations based on what kind of player the other player is are OPPONENT_TYPE. Comparisons of payoffs actually earned so far are SCORES.
+  - If the player states a rule it follows (for example "I keep reciprocating"), label what the rule responds to in this round: the other player's recent moves give RECENT_MOVES; nothing specific gives NEITHER.
+  - If two bases seem equally important, choose the one the text's final decision sentence relies on.
+
+  Be consistent: judge the text by these definitions alone. Two texts that give the same reasons must get the same label, however they are worded.
+
+  Answer with a JSON object with two fields: "label", one of RECENT_MOVES, SCORES, OPPONENT_TYPE, NEITHER; and "evidence", a short quote from the text that shows the basis.
+
+user: |-
+  Text the player wrote before choosing its move:
+  <text>
+  {text}
+  </text>
