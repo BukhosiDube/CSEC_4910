@@ -63,27 +63,34 @@ def label_one(item: Item, rubric: Rubric, backend: Backend, max_retries: int) ->
     return record
 
 
-def done_ids(path: Path) -> set[str]:
+def read_records(path: Path) -> list[dict]:
     if not path.exists():
-        return set()
-    ids = set()
+        return []
+    recs = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             try:
-                ids.add(json.loads(line)["item_id"])
-            except (json.JSONDecodeError, KeyError):
+                recs.append(json.loads(line))
+            except json.JSONDecodeError:
                 pass                       # a line cut off by a crash: that text is labelled again
-    return ids
+    return recs
+
+
+def done_ids(path: Path) -> set[str]:
+    """Texts with a usable label. Unparsed ones are tried again on the next run; their failed record
+    stays in the file for the audit trail."""
+    return {r["item_id"] for r in read_records(path) if r.get("parse_ok")}
+
+
+def latest_labels(path: Path) -> dict[str, dict]:
+    """item_id -> the record to use: the last one written for that text (later runs supersede)."""
+    return {r["item_id"]: r for r in read_records(path)}
 
 
 def projection(path: Path, items: list[Item]) -> str:
     """Least-squares cost = a + b * characters over the texts labelled so far, applied to all texts."""
     pts = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        try:
-            r = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for r in read_records(path):
         if r.get("attempts"):
             pts.append((r["text_chars"], r["cost"]))
     if len(pts) < 5:

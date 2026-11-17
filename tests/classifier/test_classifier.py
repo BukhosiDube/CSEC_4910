@@ -56,8 +56,18 @@ def test_parser_accepts_valid_labels(reply, label):
     assert RUBRIC.parse(reply)[0] == label
 
 
+@pytest.mark.parametrize("reply", [
+    '<OPPONENT_TYPE>\n"They might think you alternate."\n</OPPONENT_TYPE>',   # seen in the cost test
+    '<OPPONENT_TYPE>\n<evidence>"they will expect A from me"</evidence>',      # opening tag only
+])
+def test_parser_accepts_the_label_written_as_the_tag(reply):
+    label, evidence = RUBRIC.parse(reply)
+    assert label == "OPPONENT_TYPE"
+
+
 @pytest.mark.parametrize("reply", ["", "SCORES", "<label>REGRET</label>",
-                                   "<label>SCORES</label><label>NEITHER</label>"])
+                                   "<label>SCORES</label><label>NEITHER</label>",
+                                   "<SCORES>x</SCORES> <NEITHER>y</NEITHER>"])
 def test_parser_rejects_everything_else(reply):
     with pytest.raises(LabelParseError):
         RUBRIC.parse(reply)
@@ -123,6 +133,19 @@ def test_cli_labels_everything_once_and_resumes(tmp_path, capsys):
     assert len(recs) == 12 and len({r["item_id"] for r in recs}) == 12      # 2 games x 3 rounds x 2 texts
     assert {r["label"] for r in recs if r["condition"] == "AC" and r["text_type"] == "thinking"} == {"EMPTY"}
     assert all(r["classifier_version"] == "classifier_v1" for r in recs)
+
+
+def test_unparsed_texts_are_retried_and_the_latest_record_wins(tmp_path, monkeypatch):
+    write_game(tmp_path / "raw", rounds=2)
+    args = ["--data", str(tmp_path / "raw"), "--out", str(tmp_path / "out"), "--mock", "--experiments", "main_api"]
+    monkeypatch.setattr(runner, "mock_responder", lambda m, s, i: "no label here")
+    runner.main(args)
+    monkeypatch.setattr(runner, "mock_responder", lambda m, s, i: "<label>SCORES</label>")
+    runner.main(args)
+    path = tmp_path / "out" / "classifier_v1" / "labels.jsonl"
+    assert len(path.read_text().splitlines()) == 4                 # 2 failed + 2 retried, all kept
+    latest = runner.latest_labels(path)
+    assert len(latest) == 2 and {r["label"] for r in latest.values()} == {"SCORES"}
 
 
 def test_backend_failure_stops_the_run(tmp_path, monkeypatch):

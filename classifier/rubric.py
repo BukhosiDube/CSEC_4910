@@ -32,6 +32,11 @@ class Rubric:
     def parse(self, reply: str) -> tuple[str, str | None]:
         """-> (label, evidence quote or None)."""
         found = re.findall(r"<label>\s*(.*?)\s*</label>", reply or "", re.S | re.I)
+        if not found:
+            # GLM sometimes writes the label itself as the tag, e.g. <OPPONENT_TYPE>...</OPPONENT_TYPE>.
+            # Accepted only if exactly one label name appears as a tag, so it is never ambiguous.
+            names = "|".join(self.labels)
+            found = sorted({m.upper() for m in re.findall(rf"</?\s*({names})\s*>", reply or "", re.I)})
         if len(found) != 1:
             raise LabelParseError(f"expected one <label>, found {len(found)}")
         label = found[0].strip().strip("`*\"'").upper().replace(" ", "_")
