@@ -9,4 +9,6 @@ serving/logs/*
 # per-user cluster paths (template: serving/cluster.env.example)
 serving/cluster.env
 # experiment output (kept in Bouchet project storage, not git)
-data/
+data/*
+# the hand-label validation sample and the student's blind labels are small and must be kept
+!data/hand_labels/
