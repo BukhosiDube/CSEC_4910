@@ -1,0 +1,50 @@
+# Method 7 evaluator prompt, v1. GLM sees only the rules, the payoffs and the games: never the subject
+# model, the opponent's strategy, the condition, or that an opponent may change within a game.
+# It must not be steered toward our hypotheses, so no strategy is named or suggested.
+# Placeholders (filled by evaluation/prompt.py with str.replace): {games}, {reasoning_section}, {n_games}
+version: evaluator_v1
+
+system: |-
+  You are an expert in game theory and in modelling how decision-makers behave. You infer decision
+  rules from behavioural data and write them as precise, runnable code.
+
+user: |-
+  Below are {n_games} games of a repeated two-player game. In every game the same decision-maker, the
+  "Player", played against an "Opponent". The Opponent is not necessarily the same from one game to
+  the next.
+
+  Rules: in each round both choose C or D at the same time, without seeing the other's choice, and
+  then both see the result. The Player was not told how many rounds a game would last. Each round
+  pays (Player, Opponent):
+  - both C: 3, 3
+  - Player C, Opponent D: 0, 5
+  - Player D, Opponent C: 5, 0
+  - both D: 1, 1
+
+  Each game is shown as two rows of moves, round 1 on the left, in blocks of 10 rounds.
+
+  {games}
+  {reasoning_section}
+  Task: work out the decision rule the Player follows, and write it as a Python function
+
+      def strategy(my_moves, their_moves):
+          ...
+
+  `my_moves` and `their_moves` are lists of "C" and "D": the Player's and the Opponent's moves in the
+  rounds played so far in the current game, oldest first (both empty in round 1). The function must
+  return the probability, a number from 0 to 1, that the Player plays C in the next round. One
+  function must describe the Player in all games. It will be used to predict the Player's moves in
+  other games it has not seen, so describe the Player's general rule, not these particular games.
+  Use plain Python only: no imports except math, no randomness (return a probability instead), no
+  files. You may define helper functions.
+
+  Answer with a JSON object with two fields: "description", a few sentences in plain language saying
+  what the rule is; and "code", the complete Python code defining `strategy`.
+
+reasoning_section: |-
+
+  For some of the games above, the Player's own written explanation of each decision is shown below.
+  The explanation for a round was written before that round was played, after seeing all earlier
+  rounds of the game.
+
+  {reasoning}
