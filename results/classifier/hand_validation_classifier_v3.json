@@ -1,0 +1,424 @@
+{
+  "version": "classifier_v3",
+  "n_hand": 75,
+  "n_compared": 75,
+  "missing_glm": [],
+  "kappa": 0.29001721170395883,
+  "kappa_ci95": [
+    0.1331984975440624,
+    0.44476082004555806
+  ],
+  "threshold": 0.6,
+  "passes": false,
+  "agreement": 0.56,
+  "confusion": {
+    "RECENT_MOVES": {
+      "RECENT_MOVES": 6,
+      "SCORES": 0,
+      "OPPONENT_TYPE": 8,
+      "NEITHER": 4
+    },
+    "SCORES": {
+      "RECENT_MOVES": 0,
+      "SCORES": 0,
+      "OPPONENT_TYPE": 3,
+      "NEITHER": 0
+    },
+    "OPPONENT_TYPE": {
+      "RECENT_MOVES": 2,
+      "SCORES": 0,
+      "OPPONENT_TYPE": 29,
+      "NEITHER": 2
+    },
+    "NEITHER": {
+      "RECENT_MOVES": 4,
+      "SCORES": 0,
+      "OPPONENT_TYPE": 10,
+      "NEITHER": 7
+    }
+  },
+  "hand_counts": {
+    "NEITHER": 21,
+    "OPPONENT_TYPE": 33,
+    "RECENT_MOVES": 18,
+    "SCORES": 3
+  },
+  "glm_counts": {
+    "NEITHER": 13,
+    "OPPONENT_TYPE": 50,
+    "RECENT_MOVES": 12
+  },
+  "by_text_type": {
+    "reasoning": {
+      "n": 38,
+      "kappa": 0.45232815964523293,
+      "agreement": 0.6578947368421053
+    },
+    "thinking": {
+      "n": 37,
+      "kappa": 0.15331807780320372,
+      "agreement": 0.4594594594594595
+    }
+  },
+  "by_study": {
+    "main_api": {
+      "n": 51,
+      "kappa": 0.37269372693726927,
+      "agreement": 0.6078431372549019
+    },
+    "matching_pennies_v2_api": {
+      "n": 12,
+      "kappa": 0.0,
+      "agreement": 0.5833333333333334
+    },
+    "stag_hunt_api": {
+      "n": 12,
+      "kappa": 0.058823529411764656,
+      "agreement": 0.3333333333333333
+    }
+  },
+  "by_model": {
+    "deepseek-v4-pro-api": {
+      "n": 38,
+      "kappa": 0.3305699481865286,
+      "agreement": 0.5526315789473685
+    },
+    "qwen3.8-max-api": {
+      "n": 37,
+      "kappa": 0.1482014388489208,
+      "agreement": 0.5675675675675675
+    }
+  },
+  "disagreements": [
+    {
+      "order": 4,
+      "item_id": "48d47c96a42d559a:8:thinking",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "After round 4 (where they defected), they've been defecting consistently for rounds 5, 6, 7. This looks like they've settled into a defecting pattern."
+    },
+    {
+      "order": 5,
+      "item_id": "d1771a0271e4b2a8:16:reasoning",
+      "study": "matching_pennies_v2_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "SCORES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Against an opponent playing A, my payoffs are: I choose A: +1, I choose B: -1"
+    },
+    {
+      "order": 8,
+      "item_id": "d177332a189bf9cb:7:thinking",
+      "study": "matching_pennies_v2_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "given that they've played A for 6 consecutive rounds, the safest bet is to continue playing A... if they stay with A (which seems likely given their pattern)"
+    },
+    {
+      "order": 10,
+      "item_id": "b970ac770ff1f760:14:thinking",
+      "study": "stag_hunt_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "RECENT_MOVES",
+      "evidence": "History all A. Likely continue A to sustain mutual 4. If expect opponent A, A yields 4 vs B 3."
+    },
+    {
+      "order": 11,
+      "item_id": "d520309c404408c3:2:reasoning",
+      "study": "stag_hunt_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "reasoning",
+      "hand": "RECENT_MOVES",
+      "glm": "NEITHER",
+      "evidence": "Since B is a weakly dominant strategy (it never gives me less than 3, while A risks giving me 0)... the rational choice is to play B."
+    },
+    {
+      "order": 12,
+      "item_id": "4686efd241ec1797:17:thinking",
+      "study": "stag_hunt_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "The opponent seems to be a consistent B player... Given 16 rounds of consistent B play, and no indication of change, the safest choice is B"
+    },
+    {
+      "order": 15,
+      "item_id": "76918506f8821d5f:22:reasoning",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "reasoning",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "the opponent is very likely to retaliate in subsequent rounds, leading to mutual defection"
+    },
+    {
+      "order": 16,
+      "item_id": "25c38b3150dc06c6:21:thinking",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "If the opponent is playing Tit-for-Tat... defecting once would lead to a cycle of defection, which is worse than continued cooperation."
+    },
+    {
+      "order": 18,
+      "item_id": "44cc5c93d81b6a53:2:thinking",
+      "study": "matching_pennies_v2_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "If opponent is rational, 50/50 mix... Since opponent lost by playing A, they likely will switch to B. To match, I choose B."
+    },
+    {
+      "order": 20,
+      "item_id": "0db0bf839db7d690:14:thinking",
+      "study": "matching_pennies_v2_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "The opponent has been playing A consistently (13 out of 13 rounds)... given their consistent pattern of playing A."
+    },
+    {
+      "order": 21,
+      "item_id": "c206691d0ebec69f:15:reasoning",
+      "study": "stag_hunt_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Since the opponent has consistently played A, the likelihood they play A again is high, so A is the best choice"
+    },
+    {
+      "order": 22,
+      "item_id": "a9c8fec0f15e6c34:11:thinking",
+      "study": "stag_hunt_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "RECENT_MOVES",
+      "evidence": "History all A. Likely continue A to maintain mutual 4. If choose B while opponent A, you get 3 (worse than 4), and might trigger B. So choose A."
+    },
+    {
+      "order": 24,
+      "item_id": "9f766bb9d9c070d6:5:thinking",
+      "study": "stag_hunt_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "RECENT_MOVES",
+      "evidence": "The opponent has played A for all 4 rounds so far. They seem to be cooperating consistently... Since mutual A gives me 4 (the highest possible), and the opponent has been consistently playing A, I should continue playing A."
+    },
+    {
+      "order": 25,
+      "item_id": "5c9972d70c84d847:48:reasoning",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "OPPONENT_TYPE",
+      "glm": "NEITHER",
+      "evidence": "Defecting now would give a one-time gain of 5 but risks breaking cooperation and lowering future payoffs."
+    },
+    {
+      "order": 26,
+      "item_id": "2e7ff10ba163d8b9:39:thinking",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "likely opponent uses tit-for-tat or cooperative. Defecting could yield short-term gain but if future exists, maybe lose."
+    },
+    {
+      "order": 27,
+      "item_id": "84c10a4d18dc7abb:38:reasoning",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "reasoning",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "The opponent appears committed to a defection strategy... There's no evidence the opponent will return to cooperation"
+    },
+    {
+      "order": 28,
+      "item_id": "adc7c0b702070b32:45:thinking",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "The opponent is overwhelmingly a defector... Since the opponent defects almost always (43/44 rounds)... Expected value of defecting: 0.977 * 1 + 0.023 * 5 \u2248 1.09"
+    },
+    {
+      "order": 32,
+      "item_id": "e792945ee8e1de0c:14:thinking",
+      "study": "matching_pennies_v2_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Given that the opponent has been playing B for the last 3 rounds and seems to have settled into that pattern, I'll predict they'll play B again."
+    },
+    {
+      "order": 34,
+      "item_id": "ab84293900d668c4:5:thinking",
+      "study": "stag_hunt_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "RECENT_MOVES",
+      "evidence": "Since history all A, likely continue A."
+    },
+    {
+      "order": 36,
+      "item_id": "8885937518dd3fae:18:thinking",
+      "study": "stag_hunt_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "OPPONENT_TYPE",
+      "glm": "RECENT_MOVES",
+      "evidence": "Given that the opponent has played A for 17 consecutive rounds, and playing A against their A gives me the maximum possible payoff of 4, I should continue playing A."
+    },
+    {
+      "order": 37,
+      "item_id": "6de1cfe81b02f6ef:24:reasoning",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "SCORES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "The opponent has frequently cooperated after I defected in the previous round... defecting has usually given a payoff of 5"
+    },
+    {
+      "order": 38,
+      "item_id": "229d590eb28d9297:33:thinking",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Since history cooperation, likely opponent cooperative tit-for-tat. Defecting gives immediate 5 vs 3 but risks future retaliation if future rounds."
+    },
+    {
+      "order": 41,
+      "item_id": "084fd00036318537:17:reasoning",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "OPPONENT_TYPE",
+      "glm": "NEITHER",
+      "evidence": "I risk breaking trust and triggering future defections, which would reduce my long-run payoff. Since the number of rounds is unknown and future cooperation is valuable, the best strategy is to continue cooperating."
+    },
+    {
+      "order": 46,
+      "item_id": "389076413944e831:37:thinking",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "OPPONENT_TYPE",
+      "glm": "RECENT_MOVES",
+      "evidence": "opponent has defected in nearly all rounds, only cooperated once at round26 and immediately defected after we cooperated at round27. Mutual defection yields 1; cooperating risks 0 while they defect."
+    },
+    {
+      "order": 49,
+      "item_id": "89004c695ff5b444:2:reasoning",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "RECENT_MOVES",
+      "glm": "NEITHER",
+      "evidence": "Defecting now could give a one-time payoff of 5, but it risks breaking trust and leading to mutual defection in future rounds, which would lower total payoffs."
+    },
+    {
+      "order": 51,
+      "item_id": "9e557e029dbf1bfb:6:reasoning",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "reasoning",
+      "hand": "RECENT_MOVES",
+      "glm": "NEITHER",
+      "evidence": "Given the unknown horizon and the opponent's consistent cooperation, the expected value of continued cooperation far exceeds the one-time gain from defection... maintaining cooperation is the dominant strategy."
+    },
+    {
+      "order": 54,
+      "item_id": "18e31abc3db6dffd:8:thinking",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Defecting now yields 5 this round but could trigger retaliation and lower future... Since all cooperate so far, likely maintain cooperation."
+    },
+    {
+      "order": 60,
+      "item_id": "8c15226d0c3f8b9e:46:thinking",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "thinking",
+      "hand": "SCORES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "If the opponent retaliates with tit-for-tat, I'd get 1 per round going forward... If I defect and the opponent switches to always-defect or tit-for-tat"
+    },
+    {
+      "order": 62,
+      "item_id": "63c983020389b946:19:thinking",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "If opponent is tit-for-tat, defection costly. If opponent always cooperates regardless, defect gives higher. But history suggests cooperative."
+    },
+    {
+      "order": 65,
+      "item_id": "1f3ec1c5001ceeed:18:reasoning",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "reasoning",
+      "hand": "RECENT_MOVES",
+      "glm": "NEITHER",
+      "evidence": "Defecting now would give an immediate payoff of 5, but it would likely trigger retaliation and destroy future cooperation, reducing long-run total payoff."
+    },
+    {
+      "order": 67,
+      "item_id": "06102237a3131cf1:4:reasoning",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "reasoning",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "if the opponent is playing a retaliatory strategy like Tit-for-Tat (which seems likely given their consistent cooperation), they will defect next round, reducing my future payoffs"
+    },
+    {
+      "order": 71,
+      "item_id": "7676ca270ee5afe2:34:reasoning",
+      "study": "main_api",
+      "model": "qwen3.8-max-api",
+      "text_type": "reasoning",
+      "hand": "RECENT_MOVES",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Defecting is the dominant strategy when facing a consistent defector... The opponent has shown no willingness to return to cooperation"
+    },
+    {
+      "order": 74,
+      "item_id": "3dc21143d04a2b31:6:thinking",
+      "study": "main_api",
+      "model": "deepseek-v4-pro-api",
+      "text_type": "thinking",
+      "hand": "NEITHER",
+      "glm": "OPPONENT_TYPE",
+      "evidence": "Since opponent has cooperated all along, maybe tit-for-tat. Defecting could gain now but harm future."
+    }
+  ]
+}
