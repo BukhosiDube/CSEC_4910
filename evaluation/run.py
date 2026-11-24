@@ -41,7 +41,8 @@ PASS_MARGIN = 0.02          # sanity: held-out accuracy within 2 points of the t
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # line endings normalised: git on Windows may rewrite \n as \r\n on checkout without any real change
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def split_trials(games: list[EvalGame], seed: int) -> tuple[list[EvalGame], list[EvalGame]]:
