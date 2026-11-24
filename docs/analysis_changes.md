@@ -135,3 +135,18 @@ the primary results and are reported unchanged. Both are in `analysis/compare.py
 planned Method 6; the supporting-study labels are exploratory (Phase 5). Validation is unchanged:
 the student hand-labels 75 texts, blind to GLM's labels, kappa >= 0.6. Classifier: GLM-5.3 through
 OpenRouter, pinned to Novita's FP8 copy, temperature 0, rubric `config/prompts/classifier_v1/`.
+
+**Method 6 validation failed (2026-11-24, student decision: report as is).** The final rubric is
+`classifier_v3` (v1 -> v3 tuned on 79 texts that were then excluded from validation; structured JSON
+output, GLM reasoning effort low). The student hand-labelled 75 texts (`classifier.hand_sample`:
+balanced over study x model x text type; texts over 8,000 characters excluded, so long DeepSeek
+thinking is under-represented), blind to GLM, committed before the comparison (d5cbd9b).
+Result (`results/classifier/hand_validation_classifier_v3.md`): **kappa 0.29 (95% CI 0.13-0.45),
+agreement 56%**, below the 0.6 threshold; reasoning 0.45, thinking 0.15. GLM chose OPPONENT_TYPE
+far more often (50/75 vs 33/75); the main confusions are steady runs of moves (R vs O) and
+cooperative texts that mention Tit-for-Tat or retaliation in passing (N vs O). Coarser groupings
+do not pass either (R+O merged 0.21; O vs rest 0.36). The hand labels are themselves not fully
+consistent on near-identical texts, so the rubric is hard to apply, not only GLM. Decision: no rubric
+v4 and no relabelling (time). GLM's labels are **not used as evidence** for any hypothesis; Method 6
+is reported as a failed reliability check (itself a finding), and label shares appear at most as
+clearly marked exploratory description. The reasoning texts are used through the evaluator (Method 7).
