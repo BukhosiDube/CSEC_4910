@@ -109,9 +109,10 @@ models:
     base_url: https://openrouter.ai/api/v1
     api_key_env: OPENROUTER_API_KEY
     capabilities: [seed]
-    sampling: {temperature: 0.0, max_tokens: 65536}
-    timeout_s: 1800                            # prompts of up to ~300k tokens, plus long thinking
+    sampling: {temperature: 0.0, max_tokens: 32768}
+    timeout_s: 1800                            # per socket read; the real limit is evaluation.run's 20-min deadline
     extra_body:
+      reasoning: {effort: medium}
       provider: {order: [novita/fp8], allow_fallbacks: false, require_parameters: true}
       usage: {include: true}
       response_format:
@@ -128,8 +129,9 @@ models:
             additionalProperties: false
     notes: >-
       Evaluator only (Method 7). Same model and host as the classifier, temperature 0, one answer per
-      fold. Reasoning effort left at the provider default (not low): ~70 calls, and inferring a
-      strategy from hundreds of games is a hard task (Claude's default 2026-11-24; student may overrule).
+      fold. Reasoning effort medium (not low: inferring a strategy from hundreds of games is hard),
+      output capped at 32k tokens. 2026-11-25: at the provider default with 65k tokens, the first
+      sanity call ran without replying until the student stopped it, so the time per call is now bounded.
 
   glm-5.3:
     model: zai-org/GLM-5.3                    # native FP8 checkpoint (BF16 is GLM-5.3-BF16)

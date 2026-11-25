@@ -138,3 +138,33 @@ def test_evaluator_config_is_pinned_and_deterministic():
     assert cfg["model"] == "z-ai/glm-5.3" and cfg["sampling"]["temperature"] == 0.0
     assert cfg["extra_body"]["provider"]["order"] == ["novita/fp8"]
     assert cfg["extra_body"]["response_format"]["json_schema"]["schema"]["required"] == ["description", "code"]
+
+
+# ---------- wall-clock limit and progress lines
+
+class Slow(MockBackend):
+    def __init__(self, seconds, reply):
+        super().__init__(lambda m, s, i: reply)
+        self.seconds = seconds
+
+    def complete(self, messages, sampling=None):
+        import time
+        time.sleep(self.seconds)
+        return super().complete(messages, sampling)
+
+
+def test_slow_call_prints_progress_then_returns(capsys):
+    c = runner.complete_with_deadline(Slow(0.35, "ok"), [], "TFT attempt 1", deadline_s=5, heartbeat_s=0.1)
+    assert c.text == "ok" and "TFT attempt 1: waiting for GLM" in capsys.readouterr().out
+
+
+def test_call_is_abandoned_after_the_deadline_and_nothing_is_frozen(tmp_path):
+    with pytest.raises(runner.CallTimeout):
+        runner.infer(tmp_path / "f", sanity_games("TFT")[:5], Slow(3, "late"), load_prompt(), 0,
+                     deadline_s=0.2, heartbeat_s=0.1)
+    assert not (tmp_path / "f").exists()
+
+
+def test_effort_is_medium_and_output_capped():
+    cfg = load_model_configs()[runner.EVALUATOR_MODEL]
+    assert cfg["extra_body"]["reasoning"] == {"effort": "medium"} and cfg["sampling"]["max_tokens"] == 32768

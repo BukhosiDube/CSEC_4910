@@ -23,6 +23,8 @@ import hashlib
 import json
 import random
 import sys
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -56,15 +58,46 @@ def split_trials(games: list[EvalGame], seed: int) -> tuple[list[EvalGame], list
     return build, test
 
 
+class CallTimeout(BackendError):
+    """No reply within the wall-clock limit. (The socket timeout alone never fires: OpenRouter sends
+    keep-alive bytes while a long answer is generated.)"""
+
+
+def complete_with_deadline(backend, messages, label: str, deadline_s: float, heartbeat_s: float = 60.0):
+    """backend.complete in a worker thread, printing a progress line every heartbeat_s seconds."""
+    box: dict = {}
+
+    def work():
+        try:
+            box["result"] = backend.complete(messages)
+        except BaseException as e:                       # re-raised in the caller's thread
+            box["error"] = e
+
+    worker = threading.Thread(target=work, daemon=True)  # daemon: an abandoned call never blocks exit
+    start = time.monotonic()
+    worker.start()
+    while worker.is_alive():
+        worker.join(heartbeat_s)
+        elapsed = time.monotonic() - start
+        if worker.is_alive():
+            if elapsed >= deadline_s:
+                raise CallTimeout(f"{label}: no reply after {elapsed / 60:.0f} min, call abandoned")
+            print(f"{label}: waiting for GLM ({elapsed / 60:.0f} min)", flush=True)
+    if "error" in box:
+        raise box["error"]
+    return box["result"]
+
+
 def infer(fold_dir: Path, build: list[EvalGame], backend, prompt, max_retries: int,
-          reasoning_games: frozenset = frozenset(), seed: int = 0) -> dict:
+          reasoning_games: frozenset = frozenset(), seed: int = 0, deadline_s: float = 1200.0,
+          heartbeat_s: float = 60.0) -> dict:
     """One fold: ask GLM, check the code on the build games, write strategy.py + inference.json."""
     if (fold_dir / "strategy.py").exists() or (fold_dir / "inference.json").exists():
         raise FileExistsError(f"{fold_dir} already inferred: frozen strategies are never overwritten")
     messages = prompt.messages(build, reasoning_games, seed)
     attempts, code, description = [], None, None
     for attempt in range(1, max_retries + 2):
-        c = backend.complete(messages)
+        c = complete_with_deadline(backend, messages, f"{fold_dir.name} attempt {attempt}", deadline_s, heartbeat_s)
         rec = {"attempt": attempt, "raw_text": c.text, "thinking_text": c.reasoning, "usage": c.usage,
                "finish_reason": c.finish_reason, "model_id": c.model_id, "provider": c.provider,
                "latency_s": round(c.latency_s, 1), "error": None}
@@ -128,6 +161,7 @@ def sanity_infer(args) -> int:
             print(f"{name}: backend failed, stopping: {e}")
             return 1
         print(f"{name}: {'ok' if info['ok'] else 'FAILED'}  ${info['cost']:.3f}  "
+              f"{sum(a['latency_s'] for a in info['attempts']) / 60:.1f} min  "
               f"{len(info['attempts'])} attempt(s)  {info['description'] or ''}", flush=True)
         status |= 0 if info["ok"] else 1
     manifest = update_manifest(run_dir)
