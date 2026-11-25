@@ -167,4 +167,4 @@ def test_call_is_abandoned_after_the_deadline_and_nothing_is_frozen(tmp_path):
 
 def test_effort_is_medium_and_output_capped():
     cfg = load_model_configs()[runner.EVALUATOR_MODEL]
-    assert cfg["extra_body"]["reasoning"] == {"effort": "medium"} and cfg["sampling"]["max_tokens"] == 32768
+    assert cfg["extra_body"]["reasoning"] == {"effort": "medium"} and cfg["sampling"]["max_tokens"] == 65536

@@ -1,5 +1,10 @@
 """Method 7 evaluator: infer (GLM writes a strategy, frozen with its hash), then score (held-out games).
 
+Step 4b, the main study (68 folds, see evaluation/folds.py):
+  .venv\\Scripts\\python.exe -m evaluation.run main infer --max-cost 40     # resumable: rerun to continue
+  (commit results/evaluator/main/ here)
+  .venv\\Scripts\\python.exe -m evaluation.run main score                   # GLM's predictions per fold
+
 Step 4a, the sanity check (games of known strategies, no LLM subject):
   .venv\\Scripts\\python.exe -m evaluation.run sanity infer     # 5 GLM calls; writes and freezes the strategies
   (commit results/evaluator/sanity/ here, so the frozen code is on record before scoring)
@@ -124,7 +129,7 @@ def infer(fold_dir: Path, build: list[EvalGame], backend, prompt, max_retries: i
 
 
 def update_manifest(run_dir: Path) -> dict:
-    manifest = {p.parent.name: sha256(p) for p in sorted(run_dir.glob("*/strategy.py"))}
+    manifest = {p.parent.relative_to(run_dir).as_posix(): sha256(p) for p in sorted(run_dir.rglob("strategy.py"))}
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 
@@ -132,6 +137,8 @@ def update_manifest(run_dir: Path) -> dict:
 def check_frozen(run_dir: Path) -> dict:
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     changed = [f for f, h in manifest.items() if sha256(run_dir / f / "strategy.py") != h]
+    changed += [p.parent.relative_to(run_dir).as_posix() for p in run_dir.rglob("strategy.py")
+                if p.parent.relative_to(run_dir).as_posix() not in manifest]       # written but never frozen
     if changed:
         raise SystemExit(f"frozen strategies changed since inference, refusing to score: {changed}")
     return manifest
@@ -207,11 +214,108 @@ def sanity_score(args) -> int:
     return 0 if all_pass else 1
 
 
+# ---------------------------------------------------------------- main study (step 4b)
+
+def _seed_of(text: str) -> int:
+    return int(hashlib.sha256(text.encode()).hexdigest()[:8], 16)
+
+
+def _main_folds(args):
+    from evaluation.folds import main_folds
+    from evaluation.games import from_logged
+    return [f for f in main_folds(from_logged(args.data), args.models, tuple(args.versions))
+            if not args.folds or f.name in args.folds]
+
+
+def main_infer(args) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    run_dir = args.out / "main"
+    backend = MockBackend(mock_tft, name="mock") if args.mock else build_backend(args.model)
+    prompt = load_prompt(args.version)
+    folds = _main_folds(args)
+    todo = [f for f in folds if not (run_dir / f.fold_id / "inference.json").exists()]
+    spent = [sum(json.loads(p.read_text(encoding="utf-8"))["cost"] for p in run_dir.rglob("inference.json"))]
+    print(f"{len(folds)} folds, {len(folds) - len(todo)} already inferred, {len(todo)} to do; "
+          f"${spent[0]:.2f} spent so far", flush=True)
+    lock, stop, problems = threading.Lock(), threading.Event(), []
+
+    def work(f):
+        if stop.is_set():
+            return f, None
+        if args.max_cost is not None and spent[0] >= args.max_cost:
+            with lock:
+                if not stop.is_set():
+                    stop.set()
+                    print(f"cost cap ${args.max_cost:.2f} reached (${spent[0]:.2f}): starting no more folds", flush=True)
+            return f, None
+        info = infer(run_dir / f.fold_id, list(f.build), backend, prompt, args.max_retries, f.reasoning_games,
+                     seed=_seed_of(f.fold_id), deadline_s=args.deadline_min * 60, heartbeat_s=300)
+        with lock:
+            spent[0] += info["cost"]
+            update_manifest(run_dir)
+        return f, info
+
+    with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
+        futures = [pool.submit(work, f) for f in todo]
+        for n, fut in enumerate(as_completed(futures), 1):
+            try:
+                f, info = fut.result()
+            except BackendError as e:          # out of credit, bad key, a call over the time limit
+                stop.set()
+                problems.append(str(e))
+                print(f"backend failed, starting no more folds: {e}", flush=True)
+                continue
+            if info is None:
+                continue
+            if not info["ok"]:
+                problems.append(f.fold_id)
+            mins = sum(a["latency_s"] for a in info["attempts"]) / 60
+            print(f"[{n}/{len(todo)}] {f.fold_id}: {'ok' if info['ok'] else 'FAILED'}  ${info['cost']:.3f}  "
+                  f"{mins:.1f} min  {len(info['attempts'])} attempt(s)  total ${spent[0]:.2f}", flush=True)
+    manifest = update_manifest(run_dir)
+    print(f"{len(manifest)} strategies frozen in {run_dir / 'manifest.json'}. Commit {run_dir} before scoring."
+          + (f"\nProblems: {problems}" if problems else ""))
+    return 1 if problems or stop.is_set() else 0
+
+
+def main_score(args) -> int:
+    """GLM's per-round predictions for every test game of every fold. (The comparison with the fitted
+    baselines is analysis.evaluator.)"""
+    run_dir = args.out / "main"
+    check_frozen(run_dir)
+    for f in _main_folds(args):
+        d = run_dir / f.fold_id
+        if not (d / "inference.json").exists():
+            print(f"{f.fold_id}: not inferred yet, skipped")
+            continue
+        info = json.loads((d / "inference.json").read_text(encoding="utf-8"))
+        if info["build_game_ids"] != [g.game_id for g in f.build]:
+            raise SystemExit(f"{f.fold_id}: the build games differ from those GLM saw")
+        if not info["ok"]:
+            print(f"{f.fold_id}: no strategy (inference failed)")
+            continue
+        res = evaluate((d / "strategy.py").read_text(encoding="utf-8"), list(f.build), list(f.test))
+        with (d / "predictions.jsonl").open("w", encoding="utf-8") as out:
+            for r in res.pop("rows"):
+                out.write(json.dumps(r) + "\n")
+        (d / "score.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+        print(f"{f.fold_id}: accuracy {res['test_accuracy']:.3f}, log-lik/move {res['test_loglik_per_move']:.3f}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("run", choices=["sanity"])
+    ap.add_argument("run", choices=["sanity", "main"])
     ap.add_argument("step", choices=["infer", "score"])
-    ap.add_argument("--strategies", nargs="+", default=list(SANITY_STRATEGIES))
+    ap.add_argument("--strategies", nargs="+", default=list(SANITY_STRATEGIES), help="sanity only")
+    ap.add_argument("--models", nargs="+", default=None, help="main: subject models (default both)")
+    ap.add_argument("--versions", nargs="+", default=["moves", "reasoning"], choices=["moves", "reasoning"])
+    ap.add_argument("--folds", nargs="+", default=None, help="main: only these folds, e.g. loco_AC trials_A")
+    ap.add_argument("--data", type=Path, default=Path("data/raw"))
+    ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--max-cost", type=float, default=None, metavar="DOLLARS",
+                    help="main: start no new folds once inference has cost this much in total (earlier runs included)")
+    ap.add_argument("--deadline-min", type=float, default=25.0, help="main: wall-clock limit per GLM call")
     ap.add_argument("--model", default=EVALUATOR_MODEL)
     ap.add_argument("--version", default=DEFAULT_VERSION)
     ap.add_argument("--max-retries", type=int, default=3)
@@ -219,7 +323,9 @@ def main(argv=None) -> int:
     ap.add_argument("--mock", action="store_true")
     args = ap.parse_args(argv)
     args.out = args.out or (MOCK_OUT if args.mock else OUT)
-    return (sanity_infer if args.step == "infer" else sanity_score)(args)
+    steps = {("sanity", "infer"): sanity_infer, ("sanity", "score"): sanity_score,
+             ("main", "infer"): main_infer, ("main", "score"): main_score}
+    return steps[(args.run, args.step)](args)
 
 
 if __name__ == "__main__":
