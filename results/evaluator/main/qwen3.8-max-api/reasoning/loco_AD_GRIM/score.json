@@ -1,0 +1,7 @@
+{
+  "error_rate": 0.011731130432972362,
+  "build_loglik_per_move": -0.07778641145341783,
+  "test_n": 980,
+  "test_loglik_per_move": -0.019908638175770745,
+  "test_accuracy": 0.9897959183673469
+}
