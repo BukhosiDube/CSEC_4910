@@ -1,0 +1,318 @@
+{
+ "deepseek-v4-pro-api": {
+  "games": 120,
+  "rounds": 2280,
+  "models": {
+   "constant": {
+    "params": {
+     "p": 0.6100877192982456
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1524.656138705179,
+     "rounds": 2280,
+     "ll_per_round": -0.6687088327654294,
+     "accuracy": 0.6100877192982456
+    }
+   },
+   "TFT": {
+    "params": {
+     "epsilon": 0.4057017543859649
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1539.583465203355,
+     "rounds": 2280,
+     "ll_per_round": -0.6752559057909452,
+     "accuracy": 0.5942982456140351
+    }
+   },
+   "GRIM": {
+    "params": {
+     "epsilon": 0.38728070175438595
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1521.936838027277,
+     "rounds": 2280,
+     "ll_per_round": -0.6675161570295074,
+     "accuracy": 0.612719298245614
+    }
+   },
+   "AC": {
+    "params": {
+     "epsilon": 0.3899122807017544
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1524.656138705179,
+     "rounds": 2280,
+     "ll_per_round": -0.6687088327654294,
+     "accuracy": 0.6100877192982456
+    }
+   },
+   "AD": {
+    "params": {
+     "epsilon": 0.5
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1580.3755716766752,
+     "rounds": 2280,
+     "ll_per_round": -0.6931471805599453,
+     "accuracy": 0.5
+    }
+   },
+   "WSLS": {
+    "params": {
+     "epsilon": 0.42412280701754385
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1554.020355979642,
+     "rounds": 2280,
+     "ll_per_round": -0.6815878754296676,
+     "accuracy": 0.5758771929824561
+    }
+   },
+   "imitation": {
+    "params": {
+     "K": 4,
+     "penalty": 10.0,
+     "intercept": -0.014636737100272641,
+     "beta_1": 0.07850561153522331,
+     "beta_2": 1.0206913751862285,
+     "beta_3": 0.21067961493190585,
+     "beta_4": 0.9886910981819828
+    },
+    "n_params": 5,
+    "in_sample": {
+     "log_lik": -1016.1932701751136,
+     "rounds": 2280,
+     "ll_per_round": -0.4456988027083832,
+     "accuracy": 0.7921052631578948
+    }
+   },
+   "regret": {
+    "params": {
+     "tau": 11.112460026152474
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1348.544239480137,
+     "rounds": 2280,
+     "ll_per_round": -0.5914667717018145,
+     "accuracy": 0.6114035087719298
+    }
+   },
+   "regret_recency": {
+    "params": {
+     "tau": 4.13656524169567,
+     "gamma": 0.8338320573419493
+    },
+    "n_params": 2,
+    "in_sample": {
+     "log_lik": -1232.88618266339,
+     "rounds": 2280,
+     "ll_per_round": -0.5407395537997325,
+     "accuracy": 0.6135964912280701
+    }
+   },
+   "sfem": {
+    "params": {
+     "epsilon": 0.2823395879725041,
+     "share_TFT": 0.1781955786457659,
+     "share_GRIM": 0.4361591989585373,
+     "share_AC": 0.3856452222546051,
+     "share_AD": 1.4109179524812196e-10,
+     "share_WSLS": 2.1369343130479925e-37
+    },
+    "n_params": 5,
+    "in_sample": {
+     "log_lik": -1410.3565807348593,
+     "rounds": 2280,
+     "ll_per_round": -0.6185774476907278,
+     "accuracy": 0.6087719298245614
+    }
+   }
+  },
+  "sfem_switch_conditions": {
+   "pre": {
+    "epsilon": 0.20716187565490318,
+    "share_TFT": 0.4447659997302513,
+    "share_GRIM": 1.3021891216927726e-05,
+    "share_AC": 0.5552209783785316,
+    "share_AD": 2.293210749433092e-301,
+    "share_WSLS": 3.2831903649846292e-242
+   },
+   "post": {
+    "epsilon": 0.2284586216209415,
+    "share_TFT": 0.3389463335827304,
+    "share_GRIM": 0.6217027018935806,
+    "share_AC": 0.03935096452368912,
+    "share_AD": 5.7377981869759895e-18,
+    "share_WSLS": 1.1810451204640965e-37
+   },
+   "games": 40,
+   "split": 10
+  }
+ },
+ "qwen3.8-max-api": {
+  "games": 120,
+  "rounds": 2280,
+  "models": {
+   "constant": {
+    "params": {
+     "p": 0.6096491228070176
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1525.102897902859,
+     "rounds": 2280,
+     "ll_per_round": -0.6689047797819557,
+     "accuracy": 0.6096491228070176
+    }
+   },
+   "TFT": {
+    "params": {
+     "epsilon": 0.32763157894736844
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1442.0741324378434,
+     "rounds": 2280,
+     "ll_per_round": -0.6324886545780015,
+     "accuracy": 0.6723684210526316
+    }
+   },
+   "GRIM": {
+    "params": {
+     "epsilon": 0.36973684210526314
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1502.0992831514259,
+     "rounds": 2280,
+     "ll_per_round": -0.6588154750664149,
+     "accuracy": 0.6302631578947369
+    }
+   },
+   "AC": {
+    "params": {
+     "epsilon": 0.39035087719298245
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1525.102897902859,
+     "rounds": 2280,
+     "ll_per_round": -0.6689047797819557,
+     "accuracy": 0.6096491228070176
+    }
+   },
+   "AD": {
+    "params": {
+     "epsilon": 0.5
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1580.3755716766752,
+     "rounds": 2280,
+     "ll_per_round": -0.6931471805599453,
+     "accuracy": 0.5
+    }
+   },
+   "WSLS": {
+    "params": {
+     "epsilon": 0.41228070175438597
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1545.1056067481002,
+     "rounds": 2280,
+     "ll_per_round": -0.6776778976965352,
+     "accuracy": 0.5877192982456141
+    }
+   },
+   "imitation": {
+    "params": {
+     "K": 4,
+     "penalty": 1.0,
+     "intercept": -0.180352418540096,
+     "beta_1": 0.7553337012326906,
+     "beta_2": 1.2862091496147974,
+     "beta_3": 0.19729218692847217,
+     "beta_4": 1.0421932259784252
+    },
+    "n_params": 5,
+    "in_sample": {
+     "log_lik": -899.4434208964034,
+     "rounds": 2280,
+     "ll_per_round": -0.39449272846333483,
+     "accuracy": 0.8192982456140351
+    }
+   },
+   "regret": {
+    "params": {
+     "tau": 9.949792747212962
+    },
+    "n_params": 1,
+    "in_sample": {
+     "log_lik": -1314.875995319218,
+     "rounds": 2280,
+     "ll_per_round": -0.5766999979470254,
+     "accuracy": 0.6296052631578948
+    }
+   },
+   "regret_recency": {
+    "params": {
+     "tau": 2.5966248367968596,
+     "gamma": 0.7757834058433373
+    },
+    "n_params": 2,
+    "in_sample": {
+     "log_lik": -1079.8633953319131,
+     "rounds": 2280,
+     "ll_per_round": -0.4736242961982075,
+     "accuracy": 0.6824561403508772
+    }
+   },
+   "sfem": {
+    "params": {
+     "epsilon": 0.21924821439822878,
+     "share_TFT": 0.466918749446862,
+     "share_GRIM": 0.15022445130372467,
+     "share_AC": 0.19340573284552337,
+     "share_AD": 0.13204604624744812,
+     "share_WSLS": 0.05740502015644216
+    },
+    "n_params": 5,
+    "in_sample": {
+     "log_lik": -1286.127216342929,
+     "rounds": 2280,
+     "ll_per_round": -0.5640908843609338,
+     "accuracy": 0.7144736842105263
+    }
+   }
+  },
+  "sfem_switch_conditions": {
+   "pre": {
+    "epsilon": 0.17745072623645117,
+    "share_TFT": 0.5639280924654677,
+    "share_GRIM": 1.2407862190081445e-20,
+    "share_AC": 0.4360719074923264,
+    "share_AD": 2.0845652410045234e-63,
+    "share_WSLS": 4.220583693228301e-11
+   },
+   "post": {
+    "epsilon": 0.15383194569654196,
+    "share_TFT": 0.9568587095130411,
+    "share_GRIM": 0.005124592074258464,
+    "share_AC": 4.4121273774428616e-302,
+    "share_AD": 1.0893235685088889e-133,
+    "share_WSLS": 0.038016698412700174
+   },
+   "games": 40,
+   "split": 10
+  }
+ }
+}

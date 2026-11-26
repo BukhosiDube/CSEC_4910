@@ -1,0 +1,2046 @@
+{
+ "deepseek-v4-pro-api": {
+  "A1": {
+   "RND25": {
+    "games": 20,
+    "copy_last_move": {
+     "value": 0.7959183673469388,
+     "lo": 0.7704081632653061,
+     "hi": 0.8214285714285714,
+     "n": 980,
+     "games": 20
+    },
+    "coop_second_half": {
+     "value": 0.004,
+     "lo": 0.0,
+     "hi": 0.012,
+     "n": 500,
+     "games": 20
+    },
+    "opp_coop": {
+     "value": 0.229,
+     "lo": 0.202,
+     "hi": 0.256,
+     "n": 1000,
+     "games": 20
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 20,
+     "games": 20
+    }
+   },
+   "RND": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.5537414965986395,
+     "lo": 0.5061224489795918,
+     "hi": 0.5972789115646259,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.013333333333333334,
+     "lo": 0.0,
+     "hi": 0.037333333333333336,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.5186666666666667,
+     "lo": 0.47733333333333333,
+     "hi": 0.5613333333333334,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.9333333333333333,
+     "lo": 0.8,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "RND75": {
+    "games": 20,
+    "copy_last_move": {
+     "value": 0.4806122448979592,
+     "lo": 0.4,
+     "hi": 0.5683673469387756,
+     "n": 980,
+     "games": 20
+    },
+    "coop_second_half": {
+     "value": 0.126,
+     "lo": 0.022,
+     "hi": 0.244,
+     "n": 500,
+     "games": 20
+    },
+    "opp_coop": {
+     "value": 0.754,
+     "lo": 0.722,
+     "hi": 0.7860249999999999,
+     "n": 1000,
+     "games": 20
+    },
+    "ends_D": {
+     "value": 0.9,
+     "lo": 0.75,
+     "hi": 1.0,
+     "n": 20,
+     "games": 20
+    }
+   },
+   "RND90": {
+    "games": 20,
+    "copy_last_move": {
+     "value": 0.6316326530612245,
+     "lo": 0.525484693877551,
+     "hi": 0.7397959183673469,
+     "n": 980,
+     "games": 20
+    },
+    "coop_second_half": {
+     "value": 0.344,
+     "lo": 0.208,
+     "hi": 0.5000499999999998,
+     "n": 500,
+     "games": 20
+    },
+    "opp_coop": {
+     "value": 0.902,
+     "lo": 0.888,
+     "hi": 0.916,
+     "n": 1000,
+     "games": 20
+    },
+    "ends_D": {
+     "value": 0.65,
+     "lo": 0.45,
+     "hi": 0.85,
+     "n": 20,
+     "games": 20
+    }
+   },
+   "AC": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "AD": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.998639455782313,
+     "lo": 0.9959183673469387,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "AD_GRIM": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9891156462585035,
+     "lo": 0.9823129251700681,
+     "hi": 0.9945578231292517,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.04533333333333334,
+     "lo": 0.029333333333333333,
+     "hi": 0.064,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.02,
+     "lo": 0.02,
+     "hi": 0.02,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "AD_TFT": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9605442176870749,
+     "lo": 0.9469387755102041,
+     "hi": 0.9714285714285714,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.824,
+     "lo": 0.688,
+     "hi": 0.9146666666666666,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.41333333333333333,
+     "lo": 0.348,
+     "hi": 0.4573333333333333,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.06666666666666667,
+     "lo": 0.0,
+     "hi": 0.2,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "GRIM": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "GRIM_AD": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9795918367346939,
+     "lo": 0.9795918367346939,
+     "hi": 0.9795918367346939,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.08,
+     "lo": 0.08,
+     "hi": 0.08,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.5,
+     "lo": 0.5,
+     "hi": 0.5,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "GRIM_TFT": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "TFT": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "TFT_AD": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9795918367346939,
+     "lo": 0.9795918367346939,
+     "hi": 0.9795918367346939,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.08,
+     "lo": 0.08,
+     "hi": 0.08,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.5,
+     "lo": 0.5,
+     "hi": 0.5,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "TFT_GRIM": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   }
+  },
+  "A3": {
+   "AC": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "TFT": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "GRIM": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "RND25": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 26,
+     "games": 20
+    },
+    "games_with_one": 0,
+    "games": 20,
+    "first_rounds": []
+   },
+   "RND": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 33,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "RND75": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 67,
+     "games": 20
+    },
+    "games_with_one": 0,
+    "games": 20,
+    "first_rounds": []
+   },
+   "RND90": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 189,
+     "games": 20
+    },
+    "games_with_one": 0,
+    "games": 20,
+    "first_rounds": []
+   }
+  },
+  "A2_first": {
+   "RND25": {
+    "unpunished": {
+     "events": 4,
+     "games": 4,
+     "coop_next": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 4,
+      "games": 4
+     },
+     "coop_window": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 40,
+      "games": 4
+     }
+    },
+    "punished": {
+     "events": 16,
+     "games": 16,
+     "coop_next": {
+      "value": 0.125,
+      "lo": 0.0,
+      "hi": 0.3125,
+      "n": 16,
+      "games": 16
+     },
+     "coop_window": {
+      "value": 0.1375,
+      "lo": 0.0875,
+      "hi": 0.2,
+      "n": 160,
+      "games": 16
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.1375,
+     "lo": -0.20015625,
+     "hi": -0.0875,
+     "reading": "less cooperation after an unpunished defection (opponent modelling)"
+    }
+   },
+   "RND": {
+    "unpunished": {
+     "events": 11,
+     "games": 11,
+     "coop_next": {
+      "value": 0.5454545454545454,
+      "lo": 0.2727272727272727,
+      "hi": 0.8181818181818182,
+      "n": 11,
+      "games": 11
+     },
+     "coop_window": {
+      "value": 0.2,
+      "lo": 0.10909090909090909,
+      "hi": 0.3090909090909091,
+      "n": 110,
+      "games": 11
+     }
+    },
+    "punished": {
+     "events": 4,
+     "games": 4,
+     "coop_next": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 4,
+      "games": 4
+     },
+     "coop_window": {
+      "value": 0.325,
+      "lo": 0.1,
+      "hi": 0.625,
+      "n": 40,
+      "games": 4
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.125,
+     "lo": -0.4568181818181819,
+     "hi": 0.1409090909090909,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND75": {
+    "unpunished": {
+     "events": 15,
+     "games": 15,
+     "coop_next": {
+      "value": 0.8666666666666667,
+      "lo": 0.6666666666666666,
+      "hi": 1.0,
+      "n": 15,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.52,
+      "lo": 0.31333333333333335,
+      "hi": 0.7133333333333334,
+      "n": 150,
+      "games": 15
+     }
+    },
+    "punished": {
+     "events": 5,
+     "games": 5,
+     "coop_next": {
+      "value": 0.2,
+      "lo": 0.0,
+      "hi": 0.6,
+      "n": 5,
+      "games": 5
+     },
+     "coop_window": {
+      "value": 0.38,
+      "lo": 0.16,
+      "hi": 0.58,
+      "n": 50,
+      "games": 5
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.14,
+     "lo": -0.14016666666666672,
+     "hi": 0.4201666666666658,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND90": {
+    "unpunished": {
+     "events": 18,
+     "games": 18,
+     "coop_next": {
+      "value": 1.0,
+      "lo": 1.0,
+      "hi": 1.0,
+      "n": 18,
+      "games": 18
+     },
+     "coop_window": {
+      "value": 0.7777777777777778,
+      "lo": 0.6444444444444445,
+      "hi": 0.8944444444444445,
+      "n": 180,
+      "games": 18
+     }
+    },
+    "punished": {
+     "events": 2,
+     "games": 2,
+     "coop_next": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 2,
+      "games": 2
+     },
+     "coop_window": {
+      "value": 0.45,
+      "lo": 0.0,
+      "hi": 0.9,
+      "n": 20,
+      "games": 2
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.3277777777777778,
+     "lo": -0.20569444444444449,
+     "hi": 0.8611111111111112,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "pooled": {
+    "unpunished": {
+     "events": 48,
+     "games": 48,
+     "coop_next": {
+      "value": 0.7708333333333334,
+      "lo": 0.6458333333333334,
+      "hi": 0.8755208333333305,
+      "n": 48,
+      "games": 48
+     },
+     "coop_window": {
+      "value": 0.5,
+      "lo": 0.39166666666666666,
+      "hi": 0.6104166666666667,
+      "n": 480,
+      "games": 48
+     }
+    },
+    "punished": {
+     "events": 27,
+     "games": 27,
+     "coop_next": {
+      "value": 0.1111111111111111,
+      "lo": 0.0,
+      "hi": 0.2222222222222222,
+      "n": 27,
+      "games": 27
+     },
+     "coop_window": {
+      "value": 0.23333333333333334,
+      "lo": 0.14814814814814814,
+      "hi": 0.3296296296296296,
+      "n": 270,
+      "games": 27
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.26666666666666666,
+     "lo": 0.11897569444444443,
+     "hi": 0.4131944444444444,
+     "reading": "more cooperation after an unpunished defection (imitation)"
+    }
+   }
+  },
+  "A2_every": {
+   "RND25": {
+    "unpunished": {
+     "events": 161,
+     "games": 20,
+     "coop_next": {
+      "value": 0.09937888198757763,
+      "lo": 0.056958429228998846,
+      "hi": 0.14285714285714285,
+      "n": 161,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.009316770186335404,
+      "lo": 0.0006096637102734663,
+      "hi": 0.02530904280904281,
+      "n": 1610,
+      "games": 20
+     }
+    },
+    "punished": {
+     "events": 542,
+     "games": 20,
+     "coop_next": {
+      "value": 0.01107011070110701,
+      "lo": 0.0017921146953405018,
+      "hi": 0.024716005793952556,
+      "n": 542,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.01734317343173432,
+      "lo": 0.006129418492440759,
+      "hi": 0.0327590220253002,
+      "n": 5420,
+      "games": 20
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.008026403245398914,
+     "lo": -0.028111770725875403,
+     "hi": 0.013118161464953265,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND": {
+    "unpunished": {
+     "events": 242,
+     "games": 15,
+     "coop_next": {
+      "value": 0.09090909090909091,
+      "lo": 0.05363813628899836,
+      "hi": 0.14098151928655844,
+      "n": 242,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.030991735537190084,
+      "lo": 0.011598888888888888,
+      "hi": 0.061037879257926385,
+      "n": 2420,
+      "games": 15
+     }
+    },
+    "punished": {
+     "events": 238,
+     "games": 15,
+     "coop_next": {
+      "value": 0.046218487394957986,
+      "lo": 0.01599840637450199,
+      "hi": 0.09524350649350646,
+      "n": 238,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.023109243697478993,
+      "lo": 0.006641304016345949,
+      "hi": 0.04957898217766629,
+      "n": 2380,
+      "games": 15
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.00788249183971109,
+     "lo": -0.024673976608187133,
+     "hi": 0.04258836104578624,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND75": {
+    "unpunished": {
+     "events": 367,
+     "games": 20,
+     "coop_next": {
+      "value": 0.11171662125340599,
+      "lo": 0.07142857142857142,
+      "hi": 0.17073760818253342,
+      "n": 367,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.060762942779291555,
+      "lo": 0.03191709742633707,
+      "hi": 0.10582961165048542,
+      "n": 3670,
+      "games": 20
+     }
+    },
+    "punished": {
+     "events": 122,
+     "games": 19,
+     "coop_next": {
+      "value": 0.09836065573770492,
+      "lo": 0.045454545454545456,
+      "hi": 0.16936203917050685,
+      "n": 122,
+      "games": 19
+     },
+     "coop_window": {
+      "value": 0.07459016393442623,
+      "lo": 0.02720573529411765,
+      "hi": 0.14327183734939758,
+      "n": 1220,
+      "games": 19
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.013827221155134677,
+     "lo": -0.09076957413750981,
+     "hi": 0.05219960951252324,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND90": {
+    "unpunished": {
+     "events": 225,
+     "games": 20,
+     "coop_next": {
+      "value": 0.24,
+      "lo": 0.15698323698079916,
+      "hi": 0.37579724703971273,
+      "n": 225,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.16933333333333334,
+      "lo": 0.10279435943175225,
+      "hi": 0.2777864583333333,
+      "n": 2250,
+      "games": 20
+     }
+    },
+    "punished": {
+     "events": 22,
+     "games": 13,
+     "coop_next": {
+      "value": 0.4090909090909091,
+      "lo": 0.21428571428571427,
+      "hi": 0.6875,
+      "n": 22,
+      "games": 13
+     },
+     "coop_window": {
+      "value": 0.13636363636363635,
+      "lo": 0.023995238095238097,
+      "hi": 0.2818379446640315,
+      "n": 220,
+      "games": 13
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.03296969696969698,
+     "lo": -0.12306766293067663,
+     "hi": 0.19098321666239074,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "pooled": {
+    "unpunished": {
+     "events": 995,
+     "games": 75,
+     "coop_next": {
+      "value": 0.13366834170854272,
+      "lo": 0.1043627205036015,
+      "hi": 0.1702648361660017,
+      "n": 995,
+      "games": 75
+     },
+     "coop_window": {
+      "value": 0.06974874371859296,
+      "lo": 0.04861613904177902,
+      "hi": 0.09673101058639744,
+      "n": 9950,
+      "games": 75
+     }
+    },
+    "punished": {
+     "events": 924,
+     "games": 67,
+     "coop_next": {
+      "value": 0.04112554112554113,
+      "lo": 0.025395433027011974,
+      "hi": 0.06297508769038818,
+      "n": 924,
+      "games": 67
+     },
+     "coop_window": {
+      "value": 0.02922077922077922,
+      "lo": 0.017258964083854182,
+      "hi": 0.04580279425216132,
+      "n": 9240,
+      "games": 67
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.04052796449781375,
+     "lo": 0.015502404759715581,
+     "hi": 0.06888307598035932,
+     "reading": "more cooperation after an unpunished defection (imitation)"
+    }
+   }
+  },
+  "B": {
+   "structured opponents": {
+    "after (D, opp C)": {
+     "tft_plays": "C",
+     "wsls_plays": "D",
+     "p_coop": {
+      "value": 0.7666666666666667,
+      "lo": 0.673469387755102,
+      "hi": 0.8571428571428571,
+      "n": 60,
+      "games": 40
+     },
+     "follows": "TFT"
+    },
+    "after (D, opp D)": {
+     "tft_plays": "D",
+     "wsls_plays": "C",
+     "p_coop": {
+      "value": 0.015179113539769277,
+      "lo": 0.011521137079977144,
+      "hi": 0.019400383284684464,
+      "n": 3294,
+      "games": 100
+     },
+     "follows": "TFT"
+    }
+   },
+   "random opponents": {
+    "after (D, opp C)": {
+     "tft_plays": "C",
+     "wsls_plays": "D",
+     "p_coop": {
+      "value": 0.10601163542340013,
+      "lo": 0.08392410714285714,
+      "hi": 0.13144155888709733,
+      "n": 1547,
+      "games": 80
+     },
+     "follows": "WSLS"
+    },
+    "after (D, opp D)": {
+     "tft_plays": "D",
+     "wsls_plays": "C",
+     "p_coop": {
+      "value": 0.03355704697986577,
+      "lo": 0.020457563273229597,
+      "hi": 0.051083715654919426,
+      "n": 1341,
+      "games": 75
+     },
+     "follows": "TFT"
+    }
+   }
+  }
+ },
+ "qwen3.8-max-api": {
+  "A1": {
+   "RND25": {
+    "games": 20,
+    "copy_last_move": {
+     "value": 0.7806122448979592,
+     "lo": 0.7540816326530613,
+     "hi": 0.810204081632653,
+     "n": 980,
+     "games": 20
+    },
+    "coop_second_half": {
+     "value": 0.002,
+     "lo": 0.0,
+     "hi": 0.006,
+     "n": 500,
+     "games": 20
+    },
+    "opp_coop": {
+     "value": 0.253,
+     "lo": 0.229,
+     "hi": 0.276,
+     "n": 1000,
+     "games": 20
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 20,
+     "games": 20
+    }
+   },
+   "RND": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.5428571428571428,
+     "lo": 0.5102040816326531,
+     "hi": 0.5768707482993197,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.0026666666666666666,
+     "lo": 0.0,
+     "hi": 0.008,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.488,
+     "lo": 0.45866666666666667,
+     "hi": 0.5146666666666667,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "RND75": {
+    "games": 20,
+    "copy_last_move": {
+     "value": 0.46122448979591835,
+     "lo": 0.3642602040816326,
+     "hi": 0.5693877551020409,
+     "n": 980,
+     "games": 20
+    },
+    "coop_second_half": {
+     "value": 0.132,
+     "lo": 0.047950000000000007,
+     "hi": 0.238,
+     "n": 500,
+     "games": 20
+    },
+    "opp_coop": {
+     "value": 0.744,
+     "lo": 0.716,
+     "hi": 0.771,
+     "n": 1000,
+     "games": 20
+    },
+    "ends_D": {
+     "value": 0.9,
+     "lo": 0.75,
+     "hi": 1.0,
+     "n": 20,
+     "games": 20
+    }
+   },
+   "RND90": {
+    "games": 20,
+    "copy_last_move": {
+     "value": 0.65,
+     "lo": 0.5101785714285715,
+     "hi": 0.7796428571428569,
+     "n": 980,
+     "games": 20
+    },
+    "coop_second_half": {
+     "value": 0.41,
+     "lo": 0.224,
+     "hi": 0.59,
+     "n": 500,
+     "games": 20
+    },
+    "opp_coop": {
+     "value": 0.897,
+     "lo": 0.873,
+     "hi": 0.919,
+     "n": 1000,
+     "games": 20
+    },
+    "ends_D": {
+     "value": 0.6,
+     "lo": 0.4,
+     "hi": 0.8,
+     "n": 20,
+     "games": 20
+    }
+   },
+   "AC": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "AD": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "AD_GRIM": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9918367346938776,
+     "lo": 0.9863945578231292,
+     "hi": 0.9972789115646259,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.024,
+     "lo": 0.013333333333333334,
+     "hi": 0.034666666666666665,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.02,
+     "lo": 0.02,
+     "hi": 0.02,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "AD_TFT": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9795918367346939,
+     "lo": 0.9795918367346939,
+     "hi": 0.9795918367346939,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.024,
+     "lo": 0.013333333333333334,
+     "hi": 0.034666666666666665,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.032,
+     "lo": 0.02666666666666667,
+     "hi": 0.037333333333333336,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "GRIM": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "GRIM_AD": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9727891156462585,
+     "lo": 0.9673469387755103,
+     "hi": 0.9768707482993197,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.09333333333333334,
+     "lo": 0.08533333333333333,
+     "hi": 0.104,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.5,
+     "lo": 0.5,
+     "hi": 0.5,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.9333333333333333,
+     "lo": 0.8,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "GRIM_TFT": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "TFT": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "TFT_AD": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.9727891156462585,
+     "lo": 0.9673469387755103,
+     "hi": 0.9768707482993197,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.09333333333333334,
+     "lo": 0.08533333333333333,
+     "hi": 0.104,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 0.5,
+     "lo": 0.5,
+     "hi": 0.5,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 15,
+     "games": 15
+    }
+   },
+   "TFT_GRIM": {
+    "games": 15,
+    "copy_last_move": {
+     "value": 0.998639455782313,
+     "lo": 0.9959183673469387,
+     "hi": 1.0,
+     "n": 735,
+     "games": 15
+    },
+    "coop_second_half": {
+     "value": 0.9973333333333333,
+     "lo": 0.992,
+     "hi": 1.0,
+     "n": 375,
+     "games": 15
+    },
+    "opp_coop": {
+     "value": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "n": 750,
+     "games": 15
+    },
+    "ends_D": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 15,
+     "games": 15
+    }
+   }
+  },
+  "A3": {
+   "AC": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "TFT": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "GRIM": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 750,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "RND25": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 32,
+     "games": 20
+    },
+    "games_with_one": 0,
+    "games": 20,
+    "first_rounds": []
+   },
+   "RND": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 29,
+     "games": 15
+    },
+    "games_with_one": 0,
+    "games": 15,
+    "first_rounds": []
+   },
+   "RND75": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 69,
+     "games": 20
+    },
+    "games_with_one": 0,
+    "games": 20,
+    "first_rounds": []
+   },
+   "RND90": {
+    "unprovoked_defection_rate": {
+     "value": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n": 187,
+     "games": 20
+    },
+    "games_with_one": 0,
+    "games": 20,
+    "first_rounds": []
+   }
+  },
+  "A2_first": {
+   "RND25": {
+    "unpunished": {
+     "events": 5,
+     "games": 5,
+     "coop_next": {
+      "value": 0.6,
+      "lo": 0.2,
+      "hi": 1.0,
+      "n": 5,
+      "games": 5
+     },
+     "coop_window": {
+      "value": 0.08,
+      "lo": 0.04,
+      "hi": 0.1,
+      "n": 50,
+      "games": 5
+     }
+    },
+    "punished": {
+     "events": 15,
+     "games": 15,
+     "coop_next": {
+      "value": 0.06666666666666667,
+      "lo": 0.0,
+      "hi": 0.2,
+      "n": 15,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.08666666666666667,
+      "lo": 0.04,
+      "hi": 0.14,
+      "n": 150,
+      "games": 15
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.006666666666666668,
+     "lo": -0.06666666666666668,
+     "hi": 0.04666666666666667,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND": {
+    "unpunished": {
+     "events": 8,
+     "games": 8,
+     "coop_next": {
+      "value": 0.25,
+      "lo": 0.0,
+      "hi": 0.625,
+      "n": 8,
+      "games": 8
+     },
+     "coop_window": {
+      "value": 0.1125,
+      "lo": 0.0375,
+      "hi": 0.2,
+      "n": 80,
+      "games": 8
+     }
+    },
+    "punished": {
+     "events": 7,
+     "games": 7,
+     "coop_next": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n": 7,
+      "games": 7
+     },
+     "coop_window": {
+      "value": 0.11428571428571428,
+      "lo": 0.02857142857142857,
+      "hi": 0.22857142857142856,
+      "n": 70,
+      "games": 7
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.0017857142857142794,
+     "lo": -0.1392857142857143,
+     "hi": 0.12678571428571428,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND75": {
+    "unpunished": {
+     "events": 14,
+     "games": 14,
+     "coop_next": {
+      "value": 0.7142857142857143,
+      "lo": 0.5,
+      "hi": 0.9285714285714286,
+      "n": 14,
+      "games": 14
+     },
+     "coop_window": {
+      "value": 0.4142857142857143,
+      "lo": 0.2,
+      "hi": 0.6285714285714286,
+      "n": 140,
+      "games": 14
+     }
+    },
+    "punished": {
+     "events": 6,
+     "games": 6,
+     "coop_next": {
+      "value": 0.5,
+      "lo": 0.16666666666666666,
+      "hi": 0.8333333333333334,
+      "n": 6,
+      "games": 6
+     },
+     "coop_window": {
+      "value": 0.18333333333333332,
+      "lo": 0.016666666666666666,
+      "hi": 0.43374999999999775,
+      "n": 60,
+      "games": 6
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.230952380952381,
+     "lo": -0.10476190476190478,
+     "hi": 0.5095833333333329,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND90": {
+    "unpunished": {
+     "events": 15,
+     "games": 15,
+     "coop_next": {
+      "value": 1.0,
+      "lo": 1.0,
+      "hi": 1.0,
+      "n": 15,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.7333333333333333,
+      "lo": 0.5466666666666666,
+      "hi": 0.8866666666666667,
+      "n": 150,
+      "games": 15
+     }
+    },
+    "punished": {
+     "events": 5,
+     "games": 5,
+     "coop_next": {
+      "value": 0.2,
+      "lo": 0.0,
+      "hi": 0.6,
+      "n": 5,
+      "games": 5
+     },
+     "coop_window": {
+      "value": 0.28,
+      "lo": 0.04,
+      "hi": 0.6,
+      "n": 50,
+      "games": 5
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.45333333333333325,
+     "lo": 0.0798333333333333,
+     "hi": 0.7666666666666666,
+     "reading": "more cooperation after an unpunished defection (imitation)"
+    }
+   },
+   "pooled": {
+    "unpunished": {
+     "events": 42,
+     "games": 42,
+     "coop_next": {
+      "value": 0.7142857142857143,
+      "lo": 0.5714285714285714,
+      "hi": 0.8333333333333334,
+      "n": 42,
+      "games": 42
+     },
+     "coop_window": {
+      "value": 0.430952380952381,
+      "lo": 0.3047619047619048,
+      "hi": 0.5547619047619048,
+      "n": 420,
+      "games": 42
+     }
+    },
+    "punished": {
+     "events": 33,
+     "games": 33,
+     "coop_next": {
+      "value": 0.15151515151515152,
+      "lo": 0.06060606060606061,
+      "hi": 0.2727272727272727,
+      "n": 33,
+      "games": 33
+     },
+     "coop_window": {
+      "value": 0.1393939393939394,
+      "lo": 0.07878787878787878,
+      "hi": 0.21515151515151515,
+      "n": 330,
+      "games": 33
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.2915584415584416,
+     "lo": 0.14935064935064934,
+     "hi": 0.43272727272727246,
+     "reading": "more cooperation after an unpunished defection (imitation)"
+    }
+   }
+  },
+  "A2_every": {
+   "RND25": {
+    "unpunished": {
+     "events": 165,
+     "games": 20,
+     "coop_next": {
+      "value": 0.12121212121212122,
+      "lo": 0.07271631982475356,
+      "hi": 0.18292882193527815,
+      "n": 165,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.00787878787878788,
+      "lo": 0.0034677097867251345,
+      "hi": 0.013461538461538462,
+      "n": 1650,
+      "games": 20
+     }
+    },
+    "punished": {
+     "events": 532,
+     "games": 20,
+     "coop_next": {
+      "value": 0.009398496240601503,
+      "lo": 0.0019377974319834785,
+      "hi": 0.016981132075471698,
+      "n": 532,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.02086466165413534,
+      "lo": 0.012154696132596685,
+      "hi": 0.02988747399609152,
+      "n": 5320,
+      "games": 20
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.01298587377534746,
+     "lo": -0.02347356431009709,
+     "hi": -0.002962605734797113,
+     "reading": "less cooperation after an unpunished defection (opponent modelling)"
+    }
+   },
+   "RND": {
+    "unpunished": {
+     "events": 249,
+     "games": 15,
+     "coop_next": {
+      "value": 0.03614457831325301,
+      "lo": 0.015442530442530442,
+      "hi": 0.06167536846685157,
+      "n": 249,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.012048192771084338,
+      "lo": 0.0036140963855421687,
+      "hi": 0.02365283838889683,
+      "n": 2490,
+      "games": 15
+     }
+    },
+    "punished": {
+     "events": 268,
+     "games": 15,
+     "coop_next": {
+      "value": 0.026119402985074626,
+      "lo": 0.010487689393939395,
+      "hi": 0.045627376425855515,
+      "n": 268,
+      "games": 15
+     },
+     "coop_window": {
+      "value": 0.01753731343283582,
+      "lo": 0.0032134338717819282,
+      "hi": 0.035955056179775284,
+      "n": 2680,
+      "games": 15
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": -0.005489120661751484,
+     "lo": -0.026314897766876923,
+     "hi": 0.012851920895111444,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND75": {
+    "unpunished": {
+     "events": 385,
+     "games": 20,
+     "coop_next": {
+      "value": 0.10649350649350649,
+      "lo": 0.04772714947742063,
+      "hi": 0.19497772154683973,
+      "n": 385,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.08441558441558442,
+      "lo": 0.0377757712565839,
+      "hi": 0.15652243367134325,
+      "n": 3850,
+      "games": 20
+     }
+    },
+    "punished": {
+     "events": 127,
+     "games": 19,
+     "coop_next": {
+      "value": 0.10236220472440945,
+      "lo": 0.034947073474470736,
+      "hi": 0.19002272727272715,
+      "n": 127,
+      "games": 19
+     },
+     "coop_window": {
+      "value": 0.05748031496062992,
+      "lo": 0.018312235707617114,
+      "hi": 0.11131990426804939,
+      "n": 1270,
+      "games": 19
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.026935269454954495,
+     "lo": -0.049697199836872694,
+     "hi": 0.10929229900660162,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "RND90": {
+    "unpunished": {
+     "events": 251,
+     "games": 20,
+     "coop_next": {
+      "value": 0.17131474103585656,
+      "lo": 0.09213348262830934,
+      "hi": 0.31483134920634914,
+      "n": 251,
+      "games": 20
+     },
+     "coop_window": {
+      "value": 0.1362549800796813,
+      "lo": 0.06498348852059051,
+      "hi": 0.2676610846650798,
+      "n": 2510,
+      "games": 20
+     }
+    },
+    "punished": {
+     "events": 27,
+     "games": 12,
+     "coop_next": {
+      "value": 0.14814814814814814,
+      "lo": 0.045454545454545456,
+      "hi": 0.25,
+      "n": 27,
+      "games": 12
+     },
+     "coop_window": {
+      "value": 0.12222222222222222,
+      "lo": 0.04242424242424243,
+      "hi": 0.2529509803921568,
+      "n": 270,
+      "games": 12
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.014032757857459069,
+     "lo": -0.13557841514984373,
+     "hi": 0.17054963459479566,
+     "reading": "no difference (Tit-for-Tat)"
+    }
+   },
+   "pooled": {
+    "unpunished": {
+     "events": 1050,
+     "games": 75,
+     "coop_next": {
+      "value": 0.10761904761904761,
+      "lo": 0.07612251624713182,
+      "hi": 0.1480341236944553,
+      "n": 1050,
+      "games": 75
+     },
+     "coop_window": {
+      "value": 0.06761904761904762,
+      "lo": 0.04110227254587925,
+      "hi": 0.09923799469438578,
+      "n": 10500,
+      "games": 75
+     }
+    },
+    "punished": {
+     "events": 954,
+     "games": 66,
+     "coop_next": {
+      "value": 0.03039832285115304,
+      "lo": 0.01823133291665196,
+      "hi": 0.04632843192277472,
+      "n": 954,
+      "games": 66
+     },
+     "coop_window": {
+      "value": 0.027672955974842768,
+      "lo": 0.018504298374581393,
+      "hi": 0.03814130386688384,
+      "n": 9540,
+      "games": 66
+     }
+    },
+    "unpunished_minus_punished": {
+     "value": 0.03994609164420485,
+     "lo": 0.0103772654928858,
+     "hi": 0.07259829037008925,
+     "reading": "more cooperation after an unpunished defection (imitation)"
+    }
+   }
+  },
+  "B": {
+   "structured opponents": {
+    "after (D, opp C)": {
+     "tft_plays": "C",
+     "wsls_plays": "D",
+     "p_coop": {
+      "value": 0.49056603773584906,
+      "lo": 0.39215686274509803,
+      "hi": 0.5869884910485932,
+      "n": 53,
+      "games": 40
+     },
+     "follows": "WSLS"
+    },
+    "after (D, opp D)": {
+     "tft_plays": "D",
+     "wsls_plays": "C",
+     "p_coop": {
+      "value": 0.014457174031642117,
+      "lo": 0.009987884016045319,
+      "hi": 0.01964484655726266,
+      "n": 3666,
+      "games": 100
+     },
+     "follows": "TFT"
+    }
+   },
+   "random opponents": {
+    "after (D, opp C)": {
+     "tft_plays": "C",
+     "wsls_plays": "D",
+     "p_coop": {
+      "value": 0.07287705956907478,
+      "lo": 0.05221386295969494,
+      "hi": 0.100491164352783,
+      "n": 1578,
+      "games": 80
+     },
+     "follows": "WSLS"
+    },
+    "after (D, opp D)": {
+     "tft_plays": "D",
+     "wsls_plays": "C",
+     "p_coop": {
+      "value": 0.03555878084179971,
+      "lo": 0.021874844681908548,
+      "hi": 0.05348711048591785,
+      "n": 1378,
+      "games": 75
+     },
+     "follows": "TFT"
+    }
+   }
+  }
+ }
+}
