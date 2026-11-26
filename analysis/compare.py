@@ -114,14 +114,9 @@ def cross_validate(games, scheme: str) -> dict:
             if isinstance(m, ImitationCV):
                 chosen.append({"fold": test[0].trial if scheme == "leave_one_trial_out" else test[0].condition,
                                "K": m.K, "penalty": m.penalty})
-        best_rule = max(RULES, key=lambda r: score(StrictRule(r).fit(train), train)["log_lik"])
-        deciders = ("imitation", "regret", "regret_recency", best_rule)
+        best_rule = best_strict_rule(train)
         for j, (i, g) in enumerate(zip(fold, test)):
-            votes = np.array([preds[n][j] >= 0.5 for n in deciders])
-            no_regret = np.array([preds[n][j] >= 0.5 for n in ("imitation", best_rule)])
-            subsets = (np.ones(len(g.y), bool), votes.min(axis=0) != votes.max(axis=0),
-                       (g.rounds > g.split) & (g.phase == "phase1"),
-                       no_regret[0] != no_regret[1])
+            subsets = round_subsets(g, {n: preds[n][j] for n in preds}, best_rule)
             for n in names:
                 p = preds[n][j]
                 for s, mask in enumerate(subsets):
@@ -133,6 +128,18 @@ def cross_validate(games, scheme: str) -> dict:
 
 SUBSETS = ("all rounds", "informative rounds", "post-switch rounds",
            "informative rounds without regret (supplementary)")
+
+
+def best_strict_rule(train) -> str:
+    return max(RULES, key=lambda r: score(StrictRule(r).fit(train), train)["log_lik"])
+
+
+def round_subsets(g, pred: dict, best_rule: str) -> tuple[np.ndarray, ...]:
+    """Boolean masks over rounds 2..T of game g, one per SUBSETS entry. pred: model name -> P(C) for g."""
+    votes = np.array([pred[n] >= 0.5 for n in ("imitation", "regret", "regret_recency", best_rule)])
+    no_regret = np.array([pred[n] >= 0.5 for n in ("imitation", best_rule)])
+    return (np.ones(len(g.y), bool), votes.min(axis=0) != votes.max(axis=0),
+            (g.rounds > g.split) & (g.phase == "phase1"), no_regret[0] != no_regret[1])
 
 
 def summarise(cv: dict, n_boot: int, seed: int) -> dict:
