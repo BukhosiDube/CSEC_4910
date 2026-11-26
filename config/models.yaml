@@ -112,7 +112,7 @@ models:
     sampling: {temperature: 0.0, max_tokens: 65536}
     timeout_s: 1800                            # per socket read; the real limit is evaluation.run's deadline
     extra_body:
-      reasoning: {effort: medium}
+      reasoning: {effort: low}
       provider: {order: [novita/fp8], allow_fallbacks: false, require_parameters: true}
       usage: {include: true}
       response_format:
@@ -129,10 +129,11 @@ models:
             additionalProperties: false
     notes: >-
       Evaluator only (Method 7). Same model and host as the classifier, temperature 0, one answer per
-      fold. Reasoning effort medium (not low: inferring a strategy from hundreds of games is hard),
-      2026-11-25: at the provider default the first sanity call ran with no reply until stopped, so
-      effort is medium and every call has a wall-clock limit. Output cap 32k for the sanity check (2 of
-      7 calls hit it while thinking), then 64k for the main folds (student approved).
+      fold. Effort history (2026-11-25): provider default -> the first sanity call ran with no reply
+      until stopped; medium -> sanity passed 5/5, but on the real games GLM used all 64k tokens
+      thinking on 15 of 20 attempts (3 of 6 folds gave no code; archived in
+      results/evaluator/archive/). Now low for everything, sanity re-run first (student decision).
+      Every call has a wall-clock limit; output cap 64k.
 
   glm-5.3:
     model: zai-org/GLM-5.3                    # native FP8 checkpoint (BF16 is GLM-5.3-BF16)
