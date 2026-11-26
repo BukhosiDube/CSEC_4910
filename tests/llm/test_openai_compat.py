@@ -189,3 +189,19 @@ def test_out_of_credits_inside_a_200_response_fails_at_once(server):
     server.queue(body={"error": {"code": 402, "message": "insufficient credits"}})
     with pytest.raises(BackendError, match="402"):
         make_backend(server, max_attempts=3).complete(MESSAGES)
+
+
+def test_ssl_error_is_retried(server, monkeypatch):
+    import ssl
+    import urllib.request
+    real, calls = urllib.request.urlopen, []
+
+    def flaky(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise ssl.SSLError(1, "[SSL: SSLV3_ALERT_BAD_RECORD_MAC] sslv3 alert bad record mac")
+        return real(*a, **k)
+
+    monkeypatch.setattr(urllib.request, "urlopen", flaky)
+    server.queue()
+    assert make_backend(server, max_attempts=3).complete(MESSAGES).attempts == 2

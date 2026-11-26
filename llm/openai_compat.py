@@ -12,6 +12,7 @@ import json
 import os
 import random
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -99,7 +100,8 @@ class OpenAICompatBackend(Backend):
                     raise BackendError(f"{self.name}: HTTP {e.code}: {detail}") from e
                 error, retry_after = f"HTTP {e.code}: {detail}", _retry_after(e)
             except (urllib.error.URLError, http.client.HTTPException, socket.timeout, TimeoutError,
-                    ConnectionError, ValueError) as e:   # ValueError: a reply cut off mid-JSON
+                    ConnectionError, ssl.SSLError, ValueError) as e:   # ValueError: a reply cut off mid-JSON
+                # ssl.SSLError: a corrupted packet on the connection (seen 2026-11-26: 'bad record mac')
                 error, retry_after = f"{type(e).__name__}: {e}", None
             if attempt < self.max_attempts:
                 self._sleep(self._backoff(attempt, retry_after))
