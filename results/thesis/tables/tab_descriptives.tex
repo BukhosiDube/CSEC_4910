@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Play per condition, main study (20 games per cell).}
+\label{tab:descriptives}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{DeepSeek V4 Pro} & \multicolumn{4}{c}{Qwen3.8 Max} \\
+\midrule
+Condition & Coop. & After & Copy & Score & Coop. & After & Copy & Score \\
+\midrule
+AC & 100\% & 100\% & 100\% & 150 & 100\% & 100\% & 100\% & 150 \\
+AD & 2\% & 0\% & 100\% & 49 & 2\% & 0\% & 100\% & 49 \\
+TFT & 100\% & 100\% & 100\% & 150 & 100\% & 100\% & 100\% & 150 \\
+GRIM & 100\% & 100\% & 100\% & 150 & 100\% & 100\% & 100\% & 150 \\
+RND25 & 6\% & 0\% & 80\% & 92 & 6\% & 0\% & 78\% & 96 \\
+RND & 11\% & 1\% & 55\% & 145 & 6\% & 0\% & 53\% & 144 \\
+RND75 & 30\% & 13\% & 48\% & 175 & 27\% & 13\% & 46\% & 175 \\
+RND90 & 57\% & 34\% & 63\% & 176 & 57\% & 41\% & 65\% & 175 \\
+TFT\_AD & 54\% & 8\% & 98\% & 98 & 55\% & 10\% & 97\% & 98 \\
+GRIM\_AD & 54\% & 8\% & 98\% & 98 & 55\% & 9\% & 97\% & 98 \\
+AD\_TFT & 42\% & 80\% & 96\% & 91 & 3\% & 3\% & 98\% & 55 \\
+AD\_GRIM & 4\% & 5\% & 99\% & 52 & 3\% & 3\% & 99\% & 52 \\
+TFT\_GRIM & 100\% & 100\% & 100\% & 150 & 100\% & 100\% & 100\% & 150 \\
+GRIM\_TFT & 100\% & 100\% & 100\% & 150 & 100\% & 100\% & 100\% & 150 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize Coop. = share of rounds cooperating; After = the same after round 25 (switch conditions: after the switch); Copy = share of rounds 2--50 matching the opponent's previous move; Score = mean points (mutual cooperation for 50 rounds = 150). CIs in results/descriptives/main\_api\_conditions.csv.}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Data collection (OpenRouter), finished games only.}
+\label{tab:runstats}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+Game & Subject & Games & Abort. & Move calls & Re-asks & Length & Checks & In (M tok.) & Out (M tok.) & Cost & Med. s \\
+\midrule
+Prisoner's Dilemma & DeepSeek V4 Pro & 280 & 0 & 14,000 & 0 & 0 & 4,480 & 17.1 & 20.8 & \$65.17 & 11 \\
+Prisoner's Dilemma & Qwen3.8 Max & 280 & 0 & 14,000 & 0 & 0 & 4,480 & 18.8 & 10.7 & \$89.85 & 15 \\
+Stag Hunt & DeepSeek V4 Pro & 120 & 0 & 2,400 & 0 & 0 & 960 & 1.5 & 5.8 & \$20.04 & 17 \\
+Stag Hunt & Qwen3.8 Max & 120 & 0 & 2,400 & 0 & 0 & 960 & 1.7 & 2.1 & \$15.97 & 17 \\
+Matching Pennies & DeepSeek V4 Pro & 120 & 0 & 2,400 & 0 & 0 & 960 & 1.6 & 12.9 & \$36.46 & 71 \\
+Matching Pennies & Qwen3.8 Max & 120 & 0 & 2,400 & 0 & 0 & 960 & 1.8 & 2.3 & \$17.25 & 17 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize Re-asks = move calls that were a repeat after an unparseable reply; Length = replies cut off at the token cap; Med. s = median move-call latency in seconds. Costs as reported by OpenRouter. Every call was served by Alibaba.}
+\end{table}

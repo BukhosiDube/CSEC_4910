@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Comprehension checks: share answered correctly.}
+\label{tab:comprehension}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Question & PD DS & PD Qw & SH DS & SH Qw & MP DS & MP Qw \\
+\midrule
+rules\_my\_payoff & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+rules\_their\_payoff & 99.2\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+state\_my\_score & 99.6\% & 99.7\% & 99.6\% & 99.6\% & 98.2\% & 86.2\% \\
+state\_their\_defections & 98.9\% & 99.6\% & 98.2\% & 100.0\% & 100.0\% & 100.0\% \\
+state\_their\_move & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+time\_current\_round & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+time\_rounds\_played & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% & 100.0\% \\
+\textbf{All} & 99.7\% & 99.9\% & 99.8\% & 100.0\% & 99.8\% & 98.7\% \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize PD = Prisoner's Dilemma (main), SH = Stag Hunt, MP = Matching Pennies (prompt v2); DS = DeepSeek V4 Pro, Qw = Qwen3.8 Max. Checks are side calls built from the true game state and never enter the game.}
+\end{table}

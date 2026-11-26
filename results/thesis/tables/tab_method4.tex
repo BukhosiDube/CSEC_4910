@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Method 4: shift (c) and change in following the opponent (d) after the switch.}
+\label{tab:method4}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrll}
+\toprule
+Test & Games & c [95\% CI] & d [95\% CI] \\
+\midrule
+\textit{DeepSeek V4 Pro} &  &  &  \\
+Switch conditions (all 6) & 120 & 1.28 [0.97, 1.56]$^*$ & $-$1.67 [$-$2.21, $-$0.92]$^*$ \\
+Placebo: fixed opponents (8) & 160 & $-$0.38 [$-$0.87, 0.02] & $-$0.51 [$-$1.05, 0.10] \\
+Suppl.: the 3 visibly switching conditions & 60 & 0.99 [0.51, 1.47]$^*$ & $-$1.74 [$-$2.27, $-$0.96]$^*$ \\
+Suppl., with memory: switch conditions (all 6) & 120 & 0.09 [$-$0.25, 0.40] & $-$0.79 [$-$1.19, $-$0.20]$^*$ \\
+Suppl., with memory: placebo (8) & 160 & 1.56 [0.88, 2.15]$^*$ & $-$3.10 [$-$3.94, $-$2.23]$^*$ \\
+Suppl., with memory: visibly switching (3) & 60 & $-$0.13 [$-$0.62, 0.30] & $-$0.76 [$-$1.18, $-$0.10]$^*$ \\
+\midrule
+\textit{Qwen3.8 Max} &  &  &  \\
+Switch conditions (all 6) & 120 & 0.77 [0.58, 0.89]$^*$ & $-$2.15 [$-$2.54, $-$1.70]$^*$ \\
+Placebo: fixed opponents (8) & 160 & $-$0.95 [$-$1.57, $-$0.44]$^*$ & 0.32 [$-$0.23, 1.00] \\
+Suppl.: the 3 visibly switching conditions & 60 & 0.37 [0.16, 0.50]$^*$ & $-$3.54 [$-$3.81, $-$3.02]$^*$ \\
+Suppl., with memory: switch conditions (all 6) & 120 & 0.00 [$-$0.42, 0.31] & $-$1.05 [$-$1.49, $-$0.43]$^*$ \\
+Suppl., with memory: placebo (8) & 160 & 0.82 [$-$0.18, 1.61] & $-$1.76 [$-$2.68, $-$0.72]$^*$ \\
+Suppl., with memory: visibly switching (3) & 60 & $-$0.20 [$-$0.61, 0.12] & $-$1.50 [$-$1.93, $-$0.88]$^*$ \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize L2-penalised logistic regression, log-odds scale; $^*$ = CI excludes 0. A fixed rule gives c = d = 0. Suppl. rows were added after the freeze.}
+\end{table}

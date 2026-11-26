@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Method 6 validation: GLM-5.3 labels vs blind hand labels.}
+\label{tab:kappa}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrl}
+\toprule
+Texts & n & Agreement & Cohen's $\kappa$ \\
+\midrule
+All texts & 75 & 56\% & 0.29 [0.13, 0.44] \\
+\midrule
+Text: \texttt{<reasoning>} block & 38 & 66\% & 0.45 \\
+Text: Hidden thinking & 37 & 46\% & 0.15 \\
+Study: Prisoner's Dilemma & 51 & 61\% & 0.37 \\
+Study: Matching Pennies & 12 & 58\% & 0.00 \\
+Study: Stag Hunt & 12 & 33\% & 0.06 \\
+Subject: DeepSeek V4 Pro & 38 & 55\% & 0.33 \\
+Subject: Qwen3.8 Max & 37 & 57\% & 0.15 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize Rubric classifier\_v3, 4 labels. Threshold set in the analysis plan, $\kappa \geq 0.6$: not met, so the labels are not used as evidence. CI from 10,000 resamples of texts.}
+\end{table}

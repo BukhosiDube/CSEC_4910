@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Method 5, Prisoner's Dilemma (main study): held-out log-likelihood per move (accuracy \%), informative rounds.}
+\label{tab:method5}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{DeepSeek V4 Pro} & \multicolumn{2}{c}{Qwen3.8 Max} \\
+\midrule
+Candidate & LOTO & LOCO & LOTO & LOCO \\
+\midrule
+Imitation & $-$0.337 (87) & $-$0.385 (85) & $-$0.323 (87) & $-$0.379 (84) \\
+Regret (FTPL) & $-$0.694 (13) & $-$0.694 (14) & $-$0.694 (11) & $-$0.694 (14) \\
+Regret, recency & $-$0.693 (13) & $-$0.693 (14) & $-$0.693 (11) & $-$0.694 (14) \\
+Tit-for-Tat & $-$0.389 (87) & $-$0.450 (86) & $-$0.345 (89) & $-$0.449 (86) \\
+GRIM & $-$0.353 (89) & $-$0.385 (89) & $-$0.245 (93) & $-$0.287 (93) \\
+WSLS & $-$0.450 (98) & $-$0.477 (98) & $-$0.472 (99) & $-$0.506 (99) \\
+Always C & $-$0.646 (87) & $-$0.689 (56) & $-$0.692 (78) & $-$0.697 (47) \\
+Always D & $-$0.693 (50) & $-$0.696 (20) & $-$0.694 (39) & $-$0.743 (11) \\
+SFEM & \textbf{$-$0.110} (97) & \textbf{$-$0.123} (97) & \textbf{$-$0.052} (99) & \textbf{$-$0.066} (99) \\
+Constant rate & $-$0.646 (87) & $-$0.692 (26) & $-$0.692 (67) & $-$0.747 (7) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize LOTO = leave one trial out; LOCO = leave one condition out. Bold = best; $^\dagger$ = tied with the best (95\% CI of the difference includes 0). 0 = certain and right; $-0.693$ = coin flip.}
+\end{table}

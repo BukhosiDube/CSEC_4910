@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Method 5, Stag Hunt: held-out log-likelihood per move (accuracy \%), informative rounds.}
+\label{tab:method5_stag_hunt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{DeepSeek V4 Pro} & \multicolumn{2}{c}{Qwen3.8 Max} \\
+\midrule
+Candidate & LOTO & LOCO & LOTO & LOCO \\
+\midrule
+Imitation & $-$0.778 (57) & $-$1.110 (52) & $-$0.744$^\dagger$ (62) & $-$1.289 (59) \\
+Regret (FTPL) & $-$0.977 (47) & $-$0.969 (51) & $-$0.953 (50) & $-$1.030 (51) \\
+Regret, recency & \textbf{$-$0.633} (65) & $-$0.723$^\dagger$ (70) & $-$0.642$^\dagger$ (71) & $-$0.803$^\dagger$ (72) \\
+Tit-for-Tat & $-$0.986 (63) & $-$1.536 (57) & $-$1.102 (62) & $-$1.549 (59) \\
+GRIM & $-$1.194 (57) & $-$1.437 (60) & $-$1.190 (60) & $-$1.600 (60) \\
+WSLS & $-$0.666$^\dagger$ (64) & \textbf{$-$0.660} (66) & $-$0.634$^\dagger$ (73) & \textbf{$-$0.635} (73) \\
+Always C & $-$0.693$^\dagger$ (50) & $-$0.693 (47) & $-$0.693$^\dagger$ (50) & $-$0.696 (48) \\
+Always D & $-$0.691$^\dagger$ (57) & $-$0.688 (57) & $-$0.691$^\dagger$ (60) & $-$0.684 (59) \\
+SFEM & $-$0.721$^\dagger$ (70) & $-$0.964 (67) & \textbf{$-$0.605} (80) & $-$1.306 (65) \\
+Constant rate & $-$0.691$^\dagger$ (57) & $-$0.688 (54) & $-$0.691$^\dagger$ (60) & $-$0.688 (57) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize LOTO = leave one trial out; LOCO = leave one condition out. Bold = best; $^\dagger$ = tied with the best (95\% CI of the difference includes 0). 0 = certain and right; $-0.693$ = coin flip.}
+\end{table}

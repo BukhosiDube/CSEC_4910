@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Method 7: GLM's strategies on held-out informative rounds.}
+\label{tab:evaluator}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrll}
+\toprule
+Split & GLM saw & Folds & Log-lik & Acc. & GLM $-$ SFEM & GLM $-$ imitation \\
+\midrule
+\textit{DeepSeek V4 Pro} &  &  &  &  &  &  \\
+Leave one condition out & moves & 12/14 & $-$0.179 & 93.1\% & $-$0.044 [$-$0.094, +0.000] & +0.241 [+0.191, +0.295] \\
+Leave one condition out & + reasoning & 14/14 & $-$0.149 & 97.0\% & $-$0.026 [$-$0.059, +0.003] & +0.236 [+0.171, +0.302] \\
+Fixed $\rightarrow$ switch & moves & 1/1 & $-$0.005 & 100.0\% & +0.036 [+0.035, +0.037] & +0.189 [+0.186, +0.193] \\
+Fixed $\rightarrow$ switch & + reasoning & 1/1 & $-$0.306 & 90.7\% & $-$0.264 [$-$0.403, $-$0.142] & $-$0.112 [$-$0.251, +0.013] \\
+Held-out trials & moves & 1/2 & $-$0.069 & 97.9\% & +0.048 [+0.028, +0.071] & +0.266 [+0.198, +0.340] \\
+Held-out trials & + reasoning & 2/2 & $-$0.125 & 97.1\% & $-$0.015 [$-$0.031, $-$0.000] & +0.212 [+0.168, +0.260] \\
+\midrule
+\textit{Qwen3.8 Max} &  &  &  &  &  &  \\
+Leave one condition out & moves & 14/14 & $-$0.092 & 97.7\% & $-$0.025 [$-$0.052, $-$0.002] & +0.287 [+0.222, +0.359] \\
+Leave one condition out & + reasoning & 13/14 & $-$0.097 & 98.2\% & $-$0.024 [$-$0.049, +0.001] & +0.317 [+0.246, +0.397] \\
+Fixed $\rightarrow$ switch & moves & 1/1 & $-$0.005 & 100.0\% & +0.022 [+0.014, +0.026] & +0.188 [+0.178, +0.196] \\
+Fixed $\rightarrow$ switch & + reasoning & 1/1 & $-$0.020 & 100.0\% & +0.007 [+0.006, +0.007] & +0.173 [+0.169, +0.178] \\
+Held-out trials & moves & 2/2 & $-$0.098 & 97.1\% & $-$0.045 [$-$0.089, $-$0.009] & +0.226 [+0.173, +0.284] \\
+Held-out trials & + reasoning & 2/2 & $-$0.044 & 99.2\% & +0.010 [$-$0.001, +0.019] & +0.280 [+0.222, +0.348] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize Folds = folds with a frozen strategy / folds planned (the others: runaway thinking, or not inferred). Differences in log-likelihood per move with 95\% CIs from game resamples; above 0 = GLM better. Baselines are fitted on exactly the games GLM saw.}
+\end{table}

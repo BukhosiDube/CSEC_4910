@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Method 5, Matching Pennies: held-out log-likelihood per move (accuracy \%), informative rounds.}
+\label{tab:method5_matching_pennies_v2}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{DeepSeek V4 Pro} & \multicolumn{2}{c}{Qwen3.8 Max} \\
+\midrule
+Candidate & LOTO & LOCO & LOTO & LOCO \\
+\midrule
+Imitation & \textbf{$-$0.517} (78) & \textbf{$-$0.616} (79) & \textbf{$-$0.504} (77) & \textbf{$-$0.606} (65) \\
+Regret (FTPL) & $-$0.719 (47) & $-$0.704 (48) & $-$0.834 (35) & $-$0.785 (50) \\
+Regret, recency & $-$0.667 (47) & $-$0.696 (44) & $-$0.697 (46) & $-$0.624$^\dagger$ (60) \\
+Tit-for-Tat & $-$0.731 (45) & $-$0.822 (43) & $-$0.799 (44) & $-$0.770 (59) \\
+GRIM & $-$0.721 (50) & $-$0.763 (48) & $-$0.672 (61) & $-$0.822 (45) \\
+WSLS & $-$0.711 (48) & $-$0.720 (47) & $-$0.733 (43) & $-$0.701 (53) \\
+Always C & $-$0.717 (50) & $-$0.737 (49) & $-$0.766 (39) & $-$0.709 (55) \\
+Always D & $-$0.693 (50) & $-$0.693 (50) & $-$0.693 (50) & $-$0.693 (50) \\
+SFEM & $-$0.688 (48) & $-$0.742 (46) & $-$0.715 (55) & $-$0.670 (64) \\
+Constant rate & $-$0.717 (50) & $-$0.737 (49) & $-$0.766 (39) & $-$0.709 (55) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize LOTO = leave one trial out; LOCO = leave one condition out. Bold = best; $^\dagger$ = tied with the best (95\% CI of the difference includes 0). 0 = certain and right; $-0.693$ = coin flip.}
+\end{table}

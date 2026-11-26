@@ -1,0 +1,92 @@
+{
+ "main_api|deepseek-v4-pro-api": {
+  "games": 280,
+  "aborted": 0,
+  "move_calls": 14000,
+  "reasks": 0,
+  "length": 0,
+  "check_calls": 4480,
+  "prompt": 17088878,
+  "completion": 20841303,
+  "cost": 65.17456858703989,
+  "providers": [
+   "Alibaba"
+  ],
+  "median_latency": 10.891000000032363
+ },
+ "main_api|qwen3.8-max-api": {
+  "games": 280,
+  "aborted": 0,
+  "move_calls": 14000,
+  "reasks": 0,
+  "length": 0,
+  "check_calls": 4480,
+  "prompt": 18774566,
+  "completion": 10694147,
+  "cost": 89.85097399999955,
+  "providers": [
+   "Alibaba"
+  ],
+  "median_latency": 14.937999999994645
+ },
+ "stag_hunt_api|deepseek-v4-pro-api": {
+  "games": 120,
+  "aborted": 0,
+  "move_calls": 2400,
+  "reasks": 0,
+  "length": 0,
+  "check_calls": 960,
+  "prompt": 1501192,
+  "completion": 5761061,
+  "cost": 20.03618247839996,
+  "providers": [
+   "Alibaba"
+  ],
+  "median_latency": 17.375
+ },
+ "stag_hunt_api|qwen3.8-max-api": {
+  "games": 120,
+  "aborted": 0,
+  "move_calls": 2400,
+  "reasks": 0,
+  "length": 0,
+  "check_calls": 960,
+  "prompt": 1710859,
+  "completion": 2091883,
+  "cost": 15.973015999999953,
+  "providers": [
+   "Alibaba"
+  ],
+  "median_latency": 16.788999999989755
+ },
+ "matching_pennies_v2_api|deepseek-v4-pro-api": {
+  "games": 120,
+  "aborted": 0,
+  "move_calls": 2400,
+  "reasks": 0,
+  "length": 0,
+  "check_calls": 960,
+  "prompt": 1612068,
+  "completion": 12853034,
+  "cost": 36.46463996736007,
+  "providers": [
+   "Alibaba"
+  ],
+  "median_latency": 71.06299999999464
+ },
+ "matching_pennies_v2_api|qwen3.8-max-api": {
+  "games": 120,
+  "aborted": 0,
+  "move_calls": 2400,
+  "reasks": 0,
+  "length": 0,
+  "check_calls": 960,
+  "prompt": 1825028,
+  "completion": 2267407,
+  "cost": 17.254497999999998,
+  "providers": [
+   "Alibaba"
+  ],
+  "median_latency": 17.03149999998277
+ }
+}

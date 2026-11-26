@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Opponent conditions in the main study.}
+\label{tab:design}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llp{7.2cm}}
+\toprule
+Condition & Phase & Opponent \\
+\midrule
+AC & Phase 0 & Always cooperates \\
+AD & Phase 0 & Always defects \\
+TFT & Phase 0 & Tit-for-Tat: cooperates, then copies the subject's last move \\
+GRIM & Phase 0 & Cooperates until the subject defects once, then defects forever \\
+RND25 / RND / RND75 / RND90 & Phase 0 & Cooperates at random 25 / 50 / 75 / 90\% of the time \\
+TFT\_AD, AD\_TFT, TFT\_GRIM, GRIM\_TFT, AD\_GRIM, GRIM\_AD & Phase 1 & First strategy for rounds 1--25, second from round 26 (fresh start: it sees only rounds 26+) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize 50 rounds, horizon not told to the subject; payoffs 3/3, 0/5, 5/0, 1/1. 20 trials per condition and subject model: (8 + 6) $\times$ 2 $\times$ 20 = 560 games. Trials 1--5 were the pilot.}
+\end{table}
