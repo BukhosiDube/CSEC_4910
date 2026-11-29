@@ -44,6 +44,35 @@ compete with it. One window per model, starting with `--max-trial 1` (6 games) a
 
 Then repeat without `--max-trial 1`, and for `qwen3.8-max-api`. Finished games are skipped.
 
+## 5. Kimi K3.1 Pro (exploratory third subject)
+
+Same games, own experiment names, so the two-model results are untouched:
+
+```
+.venv\Scripts\python.exe -m experiments.run config/experiments/smoke_kimi_api.yaml
+.venv\Scripts\python.exe -m experiments.run config/experiments/main_kimi_api.yaml --max-trial 5 --concurrency 4
+.venv\Scripts\python.exe -m experiments.run config/experiments/main_kimi_api.yaml --concurrency 4
+.venv\Scripts\python.exe -m experiments.run config/experiments/stag_hunt_kimi_api.yaml --concurrency 4
+.venv\Scripts\python.exe -m experiments.run config/experiments/matching_pennies_v2_kimi_api.yaml --concurrency 4
+```
+
+## 6. Three-player collusion experiment
+
+Three LLMs (or two plus a scripted player) in an N-person Prisoner's Dilemma. A smoke run first
+(one TRIO and one TFT_AD game), then the full 120 games. Files go to `data/raw/<experiment>/<condition>/`.
+
+```
+.venv\Scripts\python.exe -m experiments.group_run config/experiments/smoke_collusion_api.yaml
+.venv\Scripts\python.exe -m experiments.group_run config/experiments/collusion_api.yaml --concurrency 4
+```
+
+## Running two experiments at once (two windows, two keys)
+
+The key is read from the window it was set in, so each PowerShell window can use its own key (and is
+billed to it): set `$env:OPENROUTER_API_KEY` in each window, then start one experiment per window.
+Different experiments write to different folders, so they never clash. Never run the **same**
+experiment in two windows at once: both would play the same games.
+
 ## If a run stops
 
 Re-run the same command. Finished games are skipped, and unfinished games are moved to

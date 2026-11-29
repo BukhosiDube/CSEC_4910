@@ -1,0 +1,25 @@
+# Three-player N-person Prisoner's Dilemma: do LLMs collude tacitly? Exploratory appendix.
+# 6 conditions x 20 trials = 120 games, 50 rounds, game length hidden, no messages between players.
+#   TRIO: DeepSeek, Qwen and Kimi together (seat order cycles through all 6 orders).
+#   AC, AD, TFT, GRIM, TFT_AD: two of the LLMs plus a scripted player (group versions: TFT cooperates only
+#   if both others cooperated last round; GRIM defects forever once anyone defects; TFT_AD switches after
+#   round 25 and AD starts fresh). Pairs, the scripted seat and the pair's order rotate by trial.
+#   .venv\Scripts\python.exe -m experiments.group_run config/experiments/collusion_api.yaml --concurrency 4
+# Never edit after data has been collected under this name: copy it under a new name.
+
+name: collusion_api
+prompt_version: group_pd_v1
+num_rounds: 50
+switch_after: 25
+payoffs:                       # by how many of the OTHER two players cooperate (0, 1, 2)
+  cooperate: [0, 1.5, 3]
+  defect: [1, 3, 5]
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [26, 27, 28, 29, 30, 31]
+sampling:
+  temperature: 1.0
+llms: [deepseek-v4-pro-api, qwen3.8-max-api, kimi-k3.1-pro-api]
+trials: 20
+conditions: [TRIO, AC, AD, TFT, GRIM, TFT_AD]

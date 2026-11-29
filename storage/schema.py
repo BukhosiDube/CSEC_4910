@@ -81,3 +81,46 @@ SUMMARY_FIELDS = (
     "started_at",
     "finished_at",
 )
+
+
+# --- three-player games (collusion experiment: game.group, harness.group_runner) -----------------
+# Separate records: a three-player game has no single subject/opponent. Lists are by seat
+# (seat 0 = Player 1 in the prompts).
+
+GROUP_SCHEMA_VERSION = 1
+
+GROUP_GAME_FIELDS = (
+    "game_id", "experiment", "condition",   # condition: "TRIO" or the scripted seat's strategy, e.g. "TFT_AD"
+    "trial", "trial_seed", "prompt_version",
+    "players",                              # by seat: model key, or "scripted:<condition>"
+)
+
+GROUP_ROUND_FIELDS = GROUP_GAME_FIELDS + (
+    "round_number",
+    "game_phase",           # "no_switch" | "pre_switch" | "post_switch"
+    "strategies",           # by seat: scripted strategy active this round, null for LLM seats
+    "moves",                # by seat: "COOPERATE" | "DEFECT"
+    "payoffs",
+    "cumulative_scores",    # after this round
+    "reasoning_texts",      # by seat: the <reasoning> block (null for scripted seats)
+    "thinking_texts",       # by seat: hidden thinking returned by the server
+    "attempts",             # by seat: move requests this round (0 for scripted seats)
+    "checks_passed",        # by seat: result of the check just before this round; null if none
+    "timestamp",
+)
+
+GROUP_CALL_FIELDS = GROUP_GAME_FIELDS + (
+    "seat", "model",        # which player made this request
+    "kind", "round_number", "attempt", "seed", "timestamp", "model_id", "provider", "messages",
+    "request_params", "raw_text", "thinking_text", "finish_reason", "usage", "transport_attempts",
+    "latency_s", "parse_ok", "parse_error",
+)
+
+GROUP_SUMMARY_FIELDS = (
+    "schema_version", *GROUP_GAME_FIELDS, "spec", "status", "abort_reason", "abort_detail",
+    "aborted_round", "aborted_seat", "rounds_played",
+    "scores", "invalid_replies", "checks_passed", "checks_total",   # by seat
+    "comprehension",        # per check: seat, round_number, questions, answers, correct, passed
+    "model_ids_seen", "tokens",                                     # tokens by seat
+    "code_version", "started_at", "finished_at",
+)

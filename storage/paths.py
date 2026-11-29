@@ -77,3 +77,8 @@ def quarantine_incomplete(paths: GamePaths) -> list[Path]:
         f.rename(dest)
         moved.append(dest)
     return moved
+
+
+def group_game_paths(root: Path, experiment: str, condition: str, trial: int) -> GamePaths:
+    """Three-player games: data/raw/<experiment>/<condition>/trial_XX.* (no single subject model)."""
+    return GamePaths(Path(root) / experiment / condition, f"trial_{trial:02d}")
