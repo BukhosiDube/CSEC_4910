@@ -87,6 +87,19 @@ def test_api_plans(name, per_model):
     assert specs[0].max_tokens == 32768 and specs[0].temperature == 1.0
 
 
+@pytest.mark.parametrize("original, kimi", [("smoke_api", "smoke_kimi_api"), ("main_api", "main_kimi_api"),
+                                             ("stag_hunt_api", "stag_hunt_kimi_api"),
+                                             ("matching_pennies_v2_api", "matching_pennies_v2_kimi_api")])
+def test_kimi_plans_copy_the_originals(original, kimi):
+    """Kimi runs the same games as the other subjects: only the experiment name and subject differ."""
+    a = [s for s in load_plan(CONFIG / f"{original}.yaml") if s.model == "deepseek-v4-pro-api"]
+    b = load_plan(CONFIG / f"{kimi}.yaml")
+    assert {s.model for s in b} == {"kimi-k3.1-pro-api"} and len(a) == len(b)
+    strip = lambda s: {k: v for k, v in vars(s).items() if k not in ("experiment", "model")}  # noqa: E731
+    assert [strip(s) for s in a] == [strip(s) for s in b]
+    assert not {s.game_id for s in a} & {s.game_id for s in b}
+
+
 def test_adding_rnd_left_existing_games_untouched():
     """Pilot games must still match: this id was logged before RND was added."""
     specs = load_plan(CONFIG / "main_api.yaml")

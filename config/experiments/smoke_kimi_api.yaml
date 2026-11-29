@@ -1,0 +1,19 @@
+# Kimi K3.1 Pro smoke test: one TFT_AD game, to check the pipeline and measure cost. Never used for results.
+#   .venv\Scripts\python.exe -m experiments.run config/experiments/smoke_kimi_api.yaml
+# Never edit after data has been collected under this name: copy it under a new name.
+
+name: smoke_kimi_api
+prompt_version: v2         # the subject is not told the game length
+num_rounds: 50
+switch_after: 25
+payoffs: {reward: 3, sucker: 0, temptation: 5, punishment: 1}
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [26, 27, 28, 29, 30, 31]
+sampling:
+  temperature: 1.0
+subjects: [kimi-k3.1-pro-api]
+trials: 1
+phases:
+  phase1: [TFT_AD]

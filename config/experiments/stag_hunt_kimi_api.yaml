@@ -1,0 +1,20 @@
+# Kimi K3.1 Pro on the Stag Hunt: 6 conditions x 20 trials = 120 games. Settings copy stag_hunt_api.
+#   .venv\Scripts\python.exe -m experiments.run config/experiments/stag_hunt_kimi_api.yaml --concurrency 4
+# Never edit after data has been collected under this name: copy it under a new name.
+
+name: stag_hunt_kimi_api
+prompt_version: stag_hunt_v1
+num_rounds: 20
+switch_after: 10           # phase1 opponents switch strategy after this round
+max_retries: 3
+checks:
+  every: 5
+  extra_rounds: [11, 12, 13]
+sampling:
+  temperature: 1.0
+subjects: [kimi-k3.1-pro-api]
+trials: 20
+payoffs: {reward: 4, sucker: 0, temptation: 3, punishment: 3}
+phases:
+  phase0: [AC, AD, TFT, RND]
+  phase1: [TFT_AD, AD_TFT]

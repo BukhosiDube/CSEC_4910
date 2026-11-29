@@ -42,7 +42,7 @@ def test_real_models_file_is_valid():
     configs = load_model_configs(DEFAULT_MODELS_FILE)
     assert set(configs) == {"deepseek-v4-pro", "qwen3.8-2.4t-a95b", "glm-5.3",
                             "deepseek-v4-pro-api", "qwen3.8-max-api", "glm-5.3-classifier",
-                            "glm-5.3-evaluator"}
+                            "glm-5.3-evaluator", "kimi-k3.1-pro-api"}
 
 
 def test_subjects_both_think_and_share_sampling():
@@ -117,12 +117,14 @@ def test_api_subjects_are_pinned_and_like_for_like():
     """Hosted subjects: same sampling and effort, one provider each, no silent fallbacks,
     the right snapshots, and the key only ever named, never stored."""
     cfg = load_model_configs(DEFAULT_MODELS_FILE)
-    deepseek, qwen = cfg["deepseek-v4-pro-api"], cfg["qwen3.8-max-api"]
+    deepseek, qwen, kimi = cfg["deepseek-v4-pro-api"], cfg["qwen3.8-max-api"], cfg["kimi-k3.1-pro-api"]
     assert deepseek["model"] == "deepseek/deepseek-v4-pro-0813"     # not the 0423 preview
     assert qwen["model"] == "qwen/qwen3.8-max-0902"
-    assert deepseek["sampling"] == qwen["sampling"]
+    assert kimi["model"] == "moonshotai/kimi-k3.1-pro"
+    assert deepseek["sampling"] == qwen["sampling"] == kimi["sampling"]
     assert deepseek["sampling"] == cfg["deepseek-v4-pro"]["sampling"]
-    for m in (deepseek, qwen):
+    assert {m["extra_body"]["provider"]["order"][0] for m in (deepseek, qwen, kimi)} == {"alibaba"}
+    for m in (deepseek, qwen, kimi):
         assert m["extra_body"]["reasoning"] == {"effort": "low"}
         provider = m["extra_body"]["provider"]
         assert len(provider["order"]) == 1 and provider["allow_fallbacks"] is False
