@@ -68,3 +68,44 @@ class GameEndEvent:
 
 
 Event = Union[CallEvent, CheckEvent, RoundEvent, GameEndEvent]
+
+
+# --- three-player games (game.group): the same records, tagged with the seat they belong to ---------
+
+@dataclass(frozen=True)
+class GroupCallEvent(CallEvent):
+    seat: int = 0                  # 0-based; shown to the models as Player seat + 1
+
+
+@dataclass(frozen=True)
+class GroupCheckEvent(CheckEvent):
+    seat: int = 0
+
+
+@dataclass(frozen=True)
+class GroupRoundEvent:
+    round_number: int
+    game_phase: str                # "no_switch" | "pre_switch" | "post_switch" (from the scripted seat, if any)
+    players: list[str]             # by seat: model key, or "scripted:<condition>"
+    strategies: list[str | None]   # by seat: active scripted strategy this round, None for LLM seats
+    moves: list[str]
+    payoffs: list[float]
+    cumulative_scores: list[float]
+    reasoning: list[str | None]    # <reasoning> block by seat (None for scripted seats)
+    thinking: list[str | None]
+    attempts: list[int]            # move requests by seat (0 for scripted seats)
+
+
+@dataclass(frozen=True)
+class GroupEndEvent:
+    status: str                    # "completed" | "aborted"
+    abort_reason: str | None
+    abort_detail: str | None
+    aborted_round: int | None
+    aborted_seat: int | None
+    rounds_played: int
+    players: list[str]
+    scores: list[float]
+    checks_passed: list[int]       # by seat (0 for scripted seats)
+    checks_total: list[int]
+    invalid_replies: list[int]
