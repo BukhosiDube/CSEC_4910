@@ -1,4 +1,4 @@
-"""Pack the game logs into one zip for sharing (Google Drive): data/raw, data/labels, data/hand_labels.
+r"""Pack the game logs into one zip for sharing (Google Drive): data/raw, data/labels, data/hand_labels.
 
 Run:  .venv\Scripts\python.exe -m experiments.pack_data        -> release/CSEC_4910_data_v1.zip
 The zip holds README.md (= docs/data_archive.md), MANIFEST.txt (code commit; every file's size and

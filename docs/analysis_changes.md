@@ -150,3 +150,76 @@ consistent on near-identical texts, so the rubric is hard to apply, not only GLM
 v4 and no relabelling (time). GLM's labels are **not used as evidence** for any hypothesis; Method 6
 is reported as a failed reliability check (itself a finding), and label shares appear at most as
 clearly marked exploratory description. The reasoning texts are used through the evaluator (Method 7).
+
+## Evaluator, exploratory, appendices (2026-11-25 to 2026-11-30)
+
+**Method 7 (evaluator) gaps, reported as a challenge (student decision 2026-11-30).** 68 folds were
+planned; 64 strategies were inferred, frozen (587c670) and scored (04582ff). Missing: three DeepSeek
+moves-only folds (loco_AD_GRIM, loco_GRIM_TFT, trials_B), where every one of 6 attempts ran out of the
+64k-token output cap while thinking, and the Qwen moves-plus-reasoning loco_GRIM fold (Novita returned
+HTTP 400/502 until the run gave up). Not retried. Runaway thinking hit 62 of 93 moves-only attempts vs 1
+of 35 with reasoning, itself a limitation of the method. Effort "medium" was tried first and archived
+(a9e2d69) because 3 of 6 folds gave no code.
+
+**Phase 5 exploratory analyses** were run only on data that did not suggest opponent modelling (trials
+6-20 of the original conditions, all of RND25/RND75/RND90), as stated above before trials 6-20 were played.
+
+**Kimi K3.1 Pro dropped (student decision 2026-11-30).** It was added on 2026-11-29 as an exploratory third
+two-player subject (`*_kimi_api` copies of main, Stag Hunt and Matching Pennies v2). Stopped at 85 of 280
+main games (pilot 70 + 15), Stag Hunt and Matching Pennies not started, after an Alibaba shared-pool rate
+limit and an OpenRouter credit limit, for time. Those games are kept in the data archive and not analysed.
+Kimi remains one of the three players in the collusion appendix.
+
+**Appendix: three-player Prisoner's Dilemma (collusion), exploratory, descriptive only.** Designed
+2026-11-29 after the main analysis was frozen; 120 games (`collusion_api`) plus 2 smoke games. The
+measures in `analysis/collusion.py` (all-C rounds, unprovoked defection, retaliation, restored
+cooperation, LLM pair) were **defined after a first quick scan of the finished games**, so they describe
+these games and test nothing. No hypothesis test, no model fitting. The two-player comparison is
+indicative only: group TFT/GRIM react to both other players, so the scripted opponent is not identical,
+and the three-player cooperation of a model depends on its partner.
+
+## Disclosures checklist for Methods (complete as of 2026-11-30)
+
+Data collection
+1. Models through OpenRouter: DeepSeek V4 Pro 0813 and Qwen3.8 Max (0902) (and Kimi K3.1 Pro in the
+   appendix), each pinned to Alibaba with fallbacks off; Alibaba does not publish its quantization.
+   GLM-5.3 (classifier, evaluator) pinned to Novita's FP8 copy. Open-weight checkpoint revisions
+   recorded in CLAUDE.md were downloaded for the cluster plan, which was abandoned for hosted APIs.
+2. Thinking on for every subject at each vendor's lowest effort ("low"), a vendor scale, not a measured
+   match. Temperature 1.0, max_tokens 32,768 for all subjects.
+3. Horizon hidden (prompt v2). Stateless rounds with full raw history; own past reasoning never shown.
+4. The pilot is trials 1-5 of the main run and counts as main data (nothing changed after it except
+   adding the random-opponent conditions as new conditions, existing game_ids unchanged).
+5. Conditions added after the pilot: RND (after the DeepSeek pilot), RND25/RND75/RND90 (after the Qwen
+   pilot; rates chosen by Claude, confirmed by the student).
+6. Matching Pennies prompt v1 -> v2 after the 6 Qwen check games (score-tally errors); v1 games unused.
+   v2 did not fix Qwen's tallying (state_my_score wrong 39/283; DeepSeek 5/283).
+7. Interrupted games (credit, rate-limit and server errors) were replayed from round 1, never stitched;
+   leftovers kept under incomplete/. 0 aborted games, 0 re-asks, 0 replies cut off at the token cap in
+   every finished experiment.
+8. Costs as reported by OpenRouter (tab_run_stats; collusion: tab_collusion_conditions). Finished two-player games ~$245, collusion $84, evaluator ~$17, abandoned Kimi runs ~$26.
+
+Design limits
+9. TFT_GRIM, GRIM_TFT and AD_GRIM show no observable switch (a cooperating subject never triggers
+   either strategy; in AD_GRIM the subject copies AD at round 26, triggering the fresh GRIM at once), so
+   only TFT_AD, GRIM_AD and AD_TFT switch visibly.
+10. Simultaneous moves and the opponent's fresh start at the switch (post-switch strategy sees only
+    rounds 26+).
+
+Analysis
+11. Analysis plan changed after the DeepSeek pilot (this file) and frozen 2026-11-15 before the main
+    analysis; supplementary post-freeze analyses are labelled as such.
+12. Frozen Method 4 placebo fails (drift), in all three games; with memory terms the placebo fails for both
+    models; the "rule changed" verdict is therefore not specific to the switch.
+13. Regret (FTPL) fits are degenerate (tau at its bound = coin flip).
+14. Near-deterministic play: L2 regularisation needed (perfect separation).
+15. Method 6 failed validation (kappa 0.29 < 0.6); labels not used as evidence; long texts (> 8,000
+    characters) excluded from the hand-label sample.
+16. Method 7: 4 of 68 folds missing (above); GLM's reasoning-derived opponent-modelling rules misfire on
+    fixed -> switch folds.
+17. Opponent modelling is exploratory (stated before trials 6-20 were played) and checked only on data
+    that did not suggest it.
+18. Comprehension: subjects mostly miss "the other player's payoff when you defect and they cooperate".
+19. Appendices are exploratory: Kimi dropped (above); collusion measures defined after a first scan.
+20. Tooling: code and analysis written with an AI coding assistant (Claude Code); all decisions by the
+    student, recorded in CLAUDE.md and this file.
