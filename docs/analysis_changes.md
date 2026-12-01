@@ -240,3 +240,8 @@ propose, none tested:
    punishment looks soft (explanation 1).
 No game-theory or cooperation benchmark includes Kimi K3.1 Pro (searched 2026-12-01), so no benchmark
 can support or refute these. References for the whole project: `docs/references.md`.
+
+**Benchmarks checked (2026-12-01, `docs/model_benchmarks.md`).** Kimi K3.1 Pro scores highest of the three on every
+composite and shared reasoning benchmark found, so explanation 2 (shallow deliberation) is weakened: its short
+thinking is efficiency, not inability. All three are near ceiling on competition math, so regret's failure is not a
+capability limit. DeepSeek and Qwen are matched on general capability (Epoch index 156 each).
