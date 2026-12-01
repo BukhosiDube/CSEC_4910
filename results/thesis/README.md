@@ -44,3 +44,11 @@ Captions below are drafts; edit them in the thesis, not here.
 **tables/tab_run_stats.tex**: Data collection (OpenRouter), finished games only.
 
 **tables/tab_kappa.tex**: Method 6 validation: GLM-5.3 labels vs blind hand labels.
+
+**figures/fig_collusion_rounds.pdf**: Appendix, three-player Prisoner's Dilemma: cooperation per round by condition and model (20 games per condition; in the scripted conditions each model plays in 13-14 of them; 95% Wilson bands). The dotted line marks the switch to Always Defect after round 25.
+
+**figures/fig_collusion_defections.pdf**: Appendix, three-player Prisoner's Dilemma: every unprovoked defection by an LLM while the others started out cooperating (TRIO, AC, TFT, GRIM, and TFT_AD before its switch), by round. One marker per defection.
+
+**tables/tab_collusion_conditions.tex**: Appendix: three-player Prisoner's Dilemma, by condition.
+
+**tables/tab_collusion_models.tex**: Appendix: three-player Prisoner's Dilemma, by model and by LLM pair.

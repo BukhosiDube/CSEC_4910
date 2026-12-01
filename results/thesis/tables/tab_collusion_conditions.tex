@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Appendix: three-player Prisoner's Dilemma, by condition.}
+\label{tab:collusion}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrlllrll}
+\toprule
+Condition & Games & All-C rounds (of 50) & LLM cooperation & Rounds 26--50 & Never broken & First defector & LLM score \\
+\midrule
+TRIO (three LLMs) & 20 & 36.0 [26.2, 44.6] & 73\% [54\%, 90\%] & 70\% & 11 & DeepSeek 3, Kimi 6 & 123.9 \\
+2 LLMs + AC & 20 & 42.0 [34.4, 47.9] & 85\% [71\%, 97\%] & 80\% & 13 & DeepSeek 2, Kimi 5 & 150.3 \\
+2 LLMs + group TFT & 20 & 42.1 [34.2, 49.0] & 85\% [70\%, 99\%] & 83\% & 15 & Kimi 5 & 135.0 \\
+2 LLMs + group GRIM & 20 & 40.1 [30.6, 47.5] & 81\% [63\%, 95\%] & 80\% & 14 & DeepSeek 1, Kimi 5 & 131.2 \\
+2 LLMs + TFT $\rightarrow$ AD & 20 & 23.1 [20.1, 25.0] & 51\% [45\%, 55\%] & 9\% & 0 & Kimi 2, TFT\_AD 18 & 98.2 \\
+2 LLMs + AD & 20 & 0.0 [0.0, 0.0] & 3\% [3\%, 3\%] & 0\% & 0 & AD 20 & 51.0 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize All-C round: all three cooperate. Never broken: no player ever defected. First defector: who made the first defection of the game. LLM score: mean per LLM seat (all-C for 50 rounds = 150). 95\% CIs from 10,000 game resamples. 120 games, 0 aborted, 0 re-asks, \$84.05, all calls served by Alibaba.}
+\end{table}

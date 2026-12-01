@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Appendix: three-player Prisoner's Dilemma, by model and by LLM pair.}
+\label{tab:collusion-models}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrlrrrll}
+\toprule
+Model & Games & Cooperation & Unprov. D & Round 1 & Games & Per opportunity & Retaliation \\
+\midrule
+DeepSeek V4 Pro & 76 & 85\% [77\%, 92\%] & 6 & 6 & 6 & 0.2\% [0.1\%, 0.4\%] & 98\% \\
+Qwen3.8 Max & 72 & 83\% [75\%, 91\%] & 0 & 0 & 0 & 0.0\% [0.0\%, 0.0\%] & 96\% \\
+Kimi K3.1 Pro & 72 & 76\% [67\%, 85\%] & 25 & 4 & 23 & 1.0\% [0.6\%, 1.5\%] & 95\% \\
+\midrule
+Pair: DeepSeek + Kimi & 21 & all-C rounds 38.2 [29.7, 45.6] &  &  &  & never broken 11/21 &  \\
+Pair: DeepSeek + Qwen & 21 & all-C rounds 50.0 [50.0, 50.0] &  &  &  & never broken 21/21 &  \\
+Pair: Kimi + Qwen & 18 & all-C rounds 35.2 [24.6, 44.4] &  &  &  & never broken 10/18 &  \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize Models: while the others start out cooperating (TRIO, AC, TFT, GRIM; TFT\_AD rounds 1--25). Unprovoked defection: in round 1 or right after an all-C round; per opportunity = share of such rounds with one. Retaliation: defects after another player defected in the previous round (every condition but AD). Pairs: the two LLMs in the AC, TFT and GRIM conditions.}
+\end{table}

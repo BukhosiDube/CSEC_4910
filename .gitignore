@@ -12,3 +12,5 @@ serving/cluster.env
 data/*
 # the hand-label validation sample and the student's blind labels are small and must be kept
 !data/hand_labels/
+# data archive for Google Drive (python -m experiments.pack_data)
+release/

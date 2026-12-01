@@ -507,6 +507,109 @@ def table_kappa(out, captions):
               "so the labels are not used as evidence. CI from 10,000 resamples of texts.", captions)
 
 
+
+# ---------------------------------------------------------------- appendix: three-player PD (collusion)
+
+GROUP_STYLE = {**{k: phase1.STYLE[k] for k in SUBJECTS},
+               "kimi-k3.1-pro-api": {"label": "Kimi K3.1 Pro", "color": SLOT[2], "ls": ":", "marker": "^"}}
+GROUP_COND = {"TRIO": "TRIO (three LLMs)", "AC": "2 LLMs + AC", "TFT": "2 LLMs + group TFT",
+              "GRIM": "2 LLMs + group GRIM", "TFT_AD": "2 LLMs + TFT $\\rightarrow$ AD", "AD": "2 LLMs + AD"}
+
+
+def fig_collusion_rounds(out, captions):
+    rep = load(RESULTS / "collusion" / "collusion_api.json")
+    conds = [c for c in GROUP_COND if c in rep["per_round"]]
+    fig, axes = plt.subplots(2, 3, figsize=(6.3, 3.9), sharex=True, sharey=True, layout="constrained")
+    for ax, cond in zip(axes.flat, conds):
+        if cond == "TFT_AD":
+            ax.axvline(25.5, color=phase1.MUTED, lw=0.8, ls=":")
+        for m, rows in rep["per_round"][cond].items():
+            st = GROUP_STYLE[m]
+            x = [r["round"] for r in rows]
+            ax.fill_between(x, [r["lo"] for r in rows], [r["hi"] for r in rows], color=st["color"], alpha=0.12, lw=0)
+            ax.plot(x, [r["coop"] for r in rows], color=st["color"], ls=st["ls"], lw=1.5, label=st["label"])
+        ax.set_title(GROUP_COND[cond].replace("$\\rightarrow$", "→"))
+        ax.set_ylim(-0.03, 1.03)
+    for ax in axes[1]:
+        ax.set_xlabel("Round")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Share cooperating")
+    handles = {}
+    for ax in axes.flat:
+        for h, l in zip(*ax.get_legend_handles_labels()):
+            handles.setdefault(l, h)
+    fig.legend(handles.values(), handles.keys(), loc="outside upper center", ncol=3)
+    save(fig, out, "fig_collusion_rounds", captions,
+         "Appendix, three-player Prisoner's Dilemma: cooperation per round by condition and model (20 games per "
+         "condition; in the scripted conditions each model plays in 13-14 of them; 95% Wilson bands). The dotted "
+         "line marks the switch to Always Defect after round 25.")
+
+
+def fig_collusion_defections(out, captions):
+    rep = load(RESULTS / "collusion" / "collusion_api.json")
+    models = list(rep["models"])
+    fig, ax = plt.subplots(figsize=(6.3, 1.9), layout="constrained")
+    for y, m in enumerate(reversed(models)):
+        st = GROUP_STYLE[m]
+        ev = rep["models"][m]["unprovoked_events"]
+        counts: dict = defaultdict(int)
+        for e in ev:
+            counts[e["round"]] += 1
+        for r, k in counts.items():
+            for j in range(k):
+                ax.plot(r, y + (j - (k - 1) / 2) * 0.16, st["marker"], color=st["color"], ms=5.5, mec="white", mew=0.6)
+        x = rep["models"][m]
+        ax.text(51.5, y, f"{x['unprovoked_n']} in {x['games_cooperative']} games", va="center", fontsize=7.5,
+                color=phase1.MUTED)
+    ax.set_yticks(range(len(models)), [GROUP_STYLE[m]["label"] for m in reversed(models)])
+    ax.set_xlim(0, 50.5)
+    ax.set_ylim(-0.6, len(models) - 0.4)
+    ax.set_xlabel("Round")
+    ax.grid(axis="y", visible=False)
+    ax.set_title("Unprovoked defections: in round 1, or right after a round in which all three cooperated")
+    save(fig, out, "fig_collusion_defections", captions,
+         "Appendix, three-player Prisoner's Dilemma: every unprovoked defection by an LLM while the others started "
+         "out cooperating (TRIO, AC, TFT, GRIM, and TFT_AD before its switch), by round. One marker per defection.")
+
+
+def table_collusion(out, captions):
+    rep = load(RESULTS / "collusion" / "collusion_api.json")
+    rows = []
+    for cond, c in rep["conditions"].items():
+        a = c["all_c_rounds"]
+        fd = tex_escape(", ".join(f"{k.replace('scripted ', '')} {v}" for k, v in c["first_defector"].items()) or "--")
+        rows.append([GROUP_COND[cond], c["games"], ci(a["value"], a["lo"], a["hi"], "{:.1f}"),
+                     f"{pct(c['llm_coop']['value'])} [{pct(c['llm_coop']['lo'])}, {pct(c['llm_coop']['hi'])}]",
+                     pct(c["llm_coop_late"]["value"]), c["never_broken"], fd, f"{c['llm_score']['value']:.1f}"])
+    r = rep["run"]
+    tex_table(out / "tab_collusion_conditions.tex", "Appendix: three-player Prisoner's Dilemma, by condition.",
+              "tab:collusion", "lrlllrll",
+              ["Condition", "Games", "All-C rounds (of 50)", "LLM cooperation", "Rounds 26--50", "Never broken",
+               "First defector", "LLM score"], rows,
+              "All-C round: all three cooperate. Never broken: no player ever defected. First defector: who made the "
+              "first defection of the game. LLM score: mean per LLM seat (all-C for 50 rounds = 150). 95\\% CIs from "
+              f"10,000 game resamples. {r['games']} games, {r['aborted']} aborted, {r['reasks']} re-asks, "
+              f"\\${r['cost']:.2f}, all calls served by {', '.join(r['providers'])}.", captions, size="\\footnotesize")
+    rows = []
+    for m, x in rep["models"].items():
+        u = x["unprovoked"]
+        rows.append([GROUP_STYLE[m]["label"], x["games_cooperative"],
+                     f"{pct(x['coop']['value'])} [{pct(x['coop']['lo'])}, {pct(x['coop']['hi'])}]",
+                     x["unprovoked_n"], x["unprovoked_round1"], x["unprovoked_games"],
+                     f"{pct(u['value'], 1)} [{pct(u['lo'], 1)}, {pct(u['hi'], 1)}]", pct(x["retaliation"]["value"])])
+    rows.append("MIDRULE")
+    for p, x in rep["pairs"].items():
+        a = x["all_c_rounds"]
+        rows.append([f"Pair: {p}", x["games"], f"all-C rounds {ci(a['value'], a['lo'], a['hi'], '{:.1f}')}", "", "", "",
+                     f"never broken {x['never_broken']}/{x['games']}", ""])
+    tex_table(out / "tab_collusion_models.tex", "Appendix: three-player Prisoner's Dilemma, by model and by LLM pair.",
+              "tab:collusion-models", "lrlrrrll",
+              ["Model", "Games", "Cooperation", "Unprov. D", "Round 1", "Games", "Per opportunity", "Retaliation"], rows,
+              "Models: while the others start out cooperating (TRIO, AC, TFT, GRIM; TFT\\_AD rounds 1--25). Unprovoked "
+              "defection: in round 1 or right after an all-C round; per opportunity = share of such rounds with one. "
+              "Retaliation: defects after another player defected in the previous round (every condition but AD). "
+              "Pairs: the two LLMs in the AC, TFT and GRIM conditions.", captions, size="\\footnotesize")
+
 # ---------------------------------------------------------------- run
 
 def write_readme(root: Path, captions: dict) -> None:
@@ -559,6 +662,10 @@ def run(root: Path, data_root: Path) -> dict:
     table_comprehension(tabs, captions)
     table_run_stats(tabs, captions, data_root)
     table_kappa(tabs, captions)
+    if (RESULTS / "collusion" / "collusion_api.json").exists():
+        fig_collusion_rounds(figs, captions)
+        fig_collusion_defections(figs, captions)
+        table_collusion(tabs, captions)
     write_readme(root, captions)
     return captions
 
