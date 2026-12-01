@@ -223,3 +223,20 @@ Analysis
 19. Appendices are exploratory: Kimi dropped (above); collusion measures defined after a first scan.
 20. Tooling: code and analysis written with an AI coding assistant (Claude Code); all decisions by the
     student, recorded in CLAUDE.md and this file.
+
+**Why Kimi defects first in the group game: not known (student decision 2026-12-01, report as open).**
+Facts from our own data: Kimi never defected in any of its 39 two-player games against cooperative
+opponents (AC, TFT, GRIM, TFT_GRIM, GRIM_TFT; dropped run, used here only as context), but made 25
+unprovoked defections in 72 three-player games, mostly late. It thinks far less than the other two
+(median 151 output tokens per move vs 745 DeepSeek, 776 Qwen; 239 on its unprovoked defections), and its
+reasoning cites a possible end of the game although the length is hidden. Candidate explanations to
+propose, none tested:
+1. The group game punishes less: if one partner retaliates and the other keeps cooperating, a defector
+   still earns 3 (vs 1 for mutual defection in the two-player game), so a late grab looks cheaper.
+2. Shallow deliberation: short thinking weighs the immediate +2 over future retaliation (cf. GovSim,
+   Piatti et al. 2024: LLM groups fail when agents do not reason about long-term group effects; one
+   greedy member can collapse cooperation).
+3. Horizon guessing: it treats a long game as likely to end soon, and acts on that only when the
+   punishment looks soft (explanation 1).
+No game-theory or cooperation benchmark includes Kimi K3.1 Pro (searched 2026-12-01), so no benchmark
+can support or refute these. References for the whole project: `docs/references.md`.
