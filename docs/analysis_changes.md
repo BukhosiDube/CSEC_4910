@@ -209,8 +209,11 @@ Design limits
 Analysis
 11. Analysis plan changed after the DeepSeek pilot (this file) and frozen 2026-11-15 before the main
     analysis; supplementary post-freeze analyses are labelled as such.
-12. Frozen Method 4 placebo fails (drift), in all three games; with memory terms the placebo fails for both
-    models; the "rule changed" verdict is therefore not specific to the switch.
+12. Method 4 placebo (fixed-opponent games, pretend switch after round 25): in the frozen test it passes for
+    DeepSeek in the PD and fails for Qwen in the PD and for both models in Stag Hunt and Matching Pennies; with
+    memory terms (supplementary) it fails for both models in the PD, with a larger d than the switch games. So the
+    "rule changed" verdict is not specific to the switch. (Corrected 2026-12-09: an earlier version of this item
+    said the frozen placebo failed in all three games.)
 13. Regret (FTPL) fits are degenerate (tau at its bound = coin flip).
 14. Near-deterministic play: L2 regularisation needed (perfect separation).
 15. Method 6 failed validation (kappa 0.29 < 0.6); labels not used as evidence; long texts (> 8,000
@@ -245,3 +248,8 @@ can support or refute these. References for the whole project: `docs/references.
 composite and shared reasoning benchmark found, so explanation 2 (shallow deliberation) is weakened: its short
 thinking is efficiency, not inability. All three are near ceiling on competition math, so regret's failure is not a
 capability limit. DeepSeek and Qwen are matched on general capability (Epoch index 156 each).
+
+**Correction (2026-12-09).** Unprovoked defections in the main study, all 560 games: 1 (Qwen, TFT_GRIM trial 7,
+round 50, before GRIM had ever defected; reasoning: round 50 'could signal the game is ending'). Zero in the
+Phase 5 subset (trials 6-20 and RND25/75/90) except this one game, which is trial 7 of a switch condition and
+outside A3's opponent list. Copy-last-move against structured opponents: 96-100% (DeepSeek AD_TFT 96.1%).
