@@ -1,9 +1,10 @@
 # Data archive (game logs)
 
-The game logs are too large for GitHub (about 1 GB), so they are shared as one zip file on Google Drive.
-The code, configs, and all derived results (`results/`) are in this repository.
+The game logs are too large for GitHub (about 1 GB), so they are kept out of the repository and shared as a
+zip file. The code, configs, and all derived results (`results/`) are in this repository.
 
-* Archive: `CSEC_4910_data_v1.zip` (Google Drive link: **ADD LINK HERE**)
+* Archive: `CSEC_4910_data_v1.zip`. In the thesis submission (`CSEC_4910_Submission.zip`) the data are
+  already in place under `data/`, so no separate download is needed.
 * Built by `python -m experiments.pack_data`; the zip's
   `MANIFEST.txt` records the code commit and lists every file with its size and SHA-256.
 * This file is also `README.md` inside the zip.
