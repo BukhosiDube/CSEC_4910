@@ -14,3 +14,6 @@ data/*
 !data/hand_labels/
 # data archive for Google Drive (python -m experiments.pack_data)
 release/
+
+# Local working notes for the AI assistant (kept on this machine, not published)
+CLAUDE.md
